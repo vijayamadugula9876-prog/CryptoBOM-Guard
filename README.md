@@ -1,3 +1,2 @@
 # CryptoBOM-Guard
-Automated Cryptographic Inventory & Crypto
--Agility Engine
+Automated Cryptographic Inventory & Crypto-Agility Engine
