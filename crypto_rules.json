@@ -1,0 +1,7 @@
+{
+    "project": "CryptoBOM-Guard",
+    "version": "1.0.0",
+    "deprecated_algorithms":["MD5","SHA-1", "DES", "3DES", "RC4"],
+    "quantum_vulnerable_algorithms": ["RSA-1024", "RSA2048", "ECC-p256", "DSA"],
+    "recommended_pqc_hybrids":["X25519+ML-KEM-768", "ML-DSA-65"]
+}
