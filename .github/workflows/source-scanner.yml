@@ -1,0 +1,40 @@
+name: Tree-sitter Source Scanner
+
+on:
+  push:
+    branches:
+      - lakshmi-treesitter
+  workflow_dispatch:
+
+jobs:
+  source-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Tree-sitter
+        run: python -m pip install tree-sitter-language-pack==2.2.0
+
+      - name: Run Scanner
+        run: |
+          python source-scanner/parser.py \
+            --input sample_vulnerable.py \
+            --service auth-service \
+            --output out/source.json
+
+      - name: Validate CBOM
+        run: python merge.py
+
+      - name: Upload Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-scanner-results
+          path: |
+            out/source.json
+            out/merged.json
+          if-no-files-found: warn
