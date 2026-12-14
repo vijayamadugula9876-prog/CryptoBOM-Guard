@@ -82,7 +82,7 @@ def main():
 
     # Keep the original file unchanged.
     # Correct accidental indentation in a temporary copy for parsing.
-    source_text = original_source.decode("utf-8")
+    source_text = original_source.decode("utf-8-sig")
     normalized_text = re.sub(
         r"(?m)^ (?=def )",
         "",
