@@ -24,25 +24,31 @@ def detect_findings(source, root, service):
         if node.type != "call":
             continue
 
+        function_node = node.child_by_field_name("function")
+        if function_node is None:
+            continue
+
+        function_text = get_text(source, function_node).strip()
         call_text = get_text(source, node)
+
         algorithm = None
         key_size = None
         usage = "hash"
 
-        if "hashlib.md5(" in call_text:
+        if function_text == "hashlib.md5":
             algorithm = "MD5"
 
-        elif "hashlib.sha1(" in call_text:
+        elif function_text == "hashlib.sha1":
             algorithm = "SHA-1"
 
-        elif "RSA.generate(" in call_text:
+        elif function_text == "RSA.generate":
             algorithm = "RSA"
             usage = "signature"
             match = re.search(r"RSA\.generate\(\s*(\d+)", call_text)
             if match:
                 key_size = int(match.group(1))
 
-        elif "DES.new(" in call_text:
+        elif function_text == "DES.new":
             algorithm = "DES"
             key_size = 56
             usage = "encryption"
@@ -59,6 +65,7 @@ def detect_findings(source, root, service):
             })
 
     return findings
+
 
 
 def main():
