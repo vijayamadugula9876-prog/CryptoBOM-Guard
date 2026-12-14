@@ -1,0 +1,1 @@
+[{"service":"payment-service","algorithm":"MD5","key_size":null,"usage":"hash","source":"code","location":"app/pay.py:12","confidence":"high"}]

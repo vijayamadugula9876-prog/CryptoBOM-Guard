@@ -1,0 +1,1 @@
+[{"service":"auth-service","algorithm":"AES","key_size":null,"usage":"encryption","source":"binary","location":"bin/auth","confidence":"medium"}]

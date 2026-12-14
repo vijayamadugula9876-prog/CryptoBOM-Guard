@@ -1,0 +1,11 @@
+[
+  {
+    "service": "payment-service",
+    "algorithm": "RSA",
+    "key_size": 1024,
+    "usage": "certificate",
+    "source": "tls",
+    "location": "payment-service:443",
+    "confidence": "high"
+  }
+]
