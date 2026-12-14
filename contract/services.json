@@ -1,0 +1,4 @@
+{
+  "payment-service": {"asset_tier": 0, "data_retention_years": 7},
+  "auth-service": {"asset_tier": 1, "data_retention_years": 1}
+}
