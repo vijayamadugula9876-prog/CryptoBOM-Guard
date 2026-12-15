@@ -1,11 +1,11 @@
 [
   {
     "service": "payment-service",
-    "algorithm": "RSA",
-    "key_size": 1024,
-    "usage": "certificate",
+    "algorithm": "AES",
+    "key_size": 128,
+    "usage": "encryption",
     "source": "tls",
-    "location": "payment-service:443",
+    "location": "example.com:443",
     "confidence": "high"
   }
 ]
