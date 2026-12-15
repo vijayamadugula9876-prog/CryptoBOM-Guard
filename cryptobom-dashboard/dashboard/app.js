@@ -1,0 +1,101 @@
+// CryptoBOM-Guard dashboard: React draws the page, D3 does the gauge and the graph layout.
+const h = React.createElement;
+const useState = React.useState, useMemo = React.useMemo;
+
+const STATUSES = ["Broken now", "Quantum-vulnerable", "Needs review", "Acceptable"];
+const COLOR = {
+  "Broken now": "var(--broken)", "Quantum-vulnerable": "var(--quantum)",
+  "Needs review": "var(--review)", "Acceptable": "var(--ok)",
+};
+const label = f => f.algorithm + (f.key_size ? " " + f.key_size : "");
+
+function Gauge({ score }) {
+  const w = 260, hgt = 150, r = 110;
+  const arc = d3.arc().innerRadius(r - 22).outerRadius(r).startAngle(-Math.PI / 2);
+  const colour = score >= 70 ? "var(--ok)" : score >= 40 ? "var(--quantum)" : "var(--broken)";
+  const end = -Math.PI / 2 + Math.PI * score / 100;
+  return h("svg", { viewBox: `0 0 ${w} ${hgt}`, width: "100%", role: "img",
+                    "aria-label": `Quantum readiness score ${score} out of 100` },
+    h("g", { transform: `translate(${w / 2},${hgt - 20})` },
+      h("path", { d: arc({ endAngle: Math.PI / 2 }), fill: "var(--line)" }),
+      h("path", { d: arc({ endAngle: end }), fill: colour }),
+      h("text", { textAnchor: "middle", y: -8, fontSize: 40, fontWeight: 700, fill: "var(--text)" }, score),
+      h("text", { textAnchor: "middle", y: 14, fontSize: 12, fill: "var(--muted)" }, "out of 100")));
+}
+
+function Graph({ findings }) {
+  const W = 640, H = 400;
+  const layout = useMemo(() => {
+    const nodes = [], links = [], byId = {};
+    const rank = s => STATUSES.indexOf(s);
+    const add = (id, kind, text) => (byId[id] = byId[id] || nodes[nodes.push({ id, kind, text, status: "Acceptable", score: 0 }) - 1]);
+    findings.forEach(f => {
+      const s = add("s:" + f.service, "service", f.service);
+      const a = add("a:" + label(f), "algo", label(f));
+      if (rank(f.status) < rank(a.status)) a.status = f.status;
+      a.score = Math.max(a.score, f.risk_score);
+      if (!links.some(l => l.source === s.id && l.target === a.id)) links.push({ source: s.id, target: a.id });
+    });
+    const sim = d3.forceSimulation(nodes)
+      .force("link", d3.forceLink(links).id(d => d.id).distance(150))
+      .force("charge", d3.forceManyBody().strength(-900))
+      .force("center", d3.forceCenter(W / 2, H / 2))
+      .force("collide", d3.forceCollide(d => d.kind === 'service' ? 80 : 55))
+      .stop();
+    for (let i = 0; i < 300; i++) sim.tick();
+    nodes.forEach(n => { n.x = Math.max(80, Math.min(W - 80, n.x)); n.y = Math.max(40, Math.min(H - 50, n.y)); });
+    return { nodes, links };
+  }, [findings]);
+
+  return h("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", style: { maxWidth: 760, display: "block", margin: "0 auto" }, role: "img",
+                    "aria-label": "Dependency graph of services and the algorithms they use" },
+    layout.links.map((l, i) => h("line", { key: i, x1: l.source.x, y1: l.source.y, x2: l.target.x, y2: l.target.y,
+                                           stroke: "var(--line)", strokeWidth: 2 })),
+    layout.nodes.map(n => n.kind === "service"
+      ? h("g", { key: n.id, transform: `translate(${n.x},${n.y})` },
+          h("rect", { x: -62, y: -16, width: 124, height: 32, rx: 6, fill: "var(--card)", stroke: "var(--accent)", strokeWidth: 2 }),
+          h("text", { textAnchor: "middle", y: 5, fontSize: 13, fontWeight: 600, fill: "var(--text)" }, n.text))
+      : h("g", { key: n.id, transform: `translate(${n.x},${n.y})` },
+          h("title", null, `${n.text}: ${n.status}, highest risk ${n.score}`),
+          h("circle", { r: 14 + n.score / 12, fill: COLOR[n.status], opacity: 0.9 }),
+          h("text", { textAnchor: "middle", y: 5, fontSize: 12, fontWeight: 700, fill: "#fff" }, n.status === "Acceptable" ? "OK" : "!"),
+          h("text", { textAnchor: "middle", y: 32 + n.score / 12, fontSize: 12, fill: "var(--text)" }, n.text))));
+}
+
+function App() {
+  const data = window.RISK;
+  const [filter, setFilter] = useState(null);
+  if (!data) {
+    return h("div", { className: "wrap" }, h("div", { className: "card empty" },
+      "No data yet. Run: python merge.py, python cbom\\make_cbom.py, python cbom\\risk.py, then reload this page."));
+  }
+  const rows = data.findings.filter(f => !filter || f.status === filter);
+  return h("div", { className: "wrap" },
+    h("h1", null, "CryptoBOM-Guard: quantum readiness"),
+    h("p", { className: "sub" }, `${data.findings.length} cryptographic assets found across ${new Set(data.findings.map(f => f.service)).size} services`),
+    h("div", { className: "top" },
+      h("div", { className: "card" }, h("h2", null, "Quantum readiness score"), h(Gauge, { score: data.quantum_readiness_score }),
+        h("div", { className: "gauge-label" }, "Higher is better")),
+      h("div", { className: "counts" }, STATUSES.map(s =>
+        h("button", { key: s, className: "count", style: { borderLeftColor: COLOR[s] }, "aria-pressed": filter === s,
+                      onClick: () => setFilter(filter === s ? null : s) },
+          h("b", null, data.counts[s] || 0), h("span", null, s))))),
+    h("div", { className: "card graph" }, h("h2", null, "Who uses which algorithm"),
+      data.findings.length ? h(Graph, { findings: data.findings }) : h("div", { className: "empty" }, "No findings."),
+      h("div", { className: "legend" }, STATUSES.map(s =>
+        h("span", { key: s }, h("i", { className: "dot", style: { background: COLOR[s] } }), s)),
+        h("span", null, "Bigger circle = higher risk"))),
+    h("div", { className: "card" },
+      h("h2", null, filter ? `Findings: ${filter} (click the card again to clear)` : "All findings, highest risk first"),
+      h("div", { className: "tablewrap" }, h("table", null,
+        h("thead", null, h("tr", null, ["Risk", "Status", "Service", "Algorithm", "Where", "Why"].map(t => h("th", { key: t }, t)))),
+        h("tbody", null, rows.map((f, i) => h("tr", { key: i },
+          h("td", { className: "score" }, f.risk_score),
+          h("td", null, h("span", { className: "badge", style: { color: COLOR[f.status] } }, f.status),
+            f.harvest_now_decrypt_later ? h("span", { className: "tag", title: "Harvest Now, Decrypt Later" }, "HNDL") : null),
+          h("td", null, f.service), h("td", null, label(f)),
+          h("td", null, f.source + ": " + f.location), h("td", null, f.reason)))))),
+      rows.length ? null : h("div", { className: "empty" }, "Nothing to show.")));
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
