@@ -83,9 +83,6 @@ func main() {
 		}
 		saved++
 	}
-	if err := writer.Flush(); err != nil {
-		log.Fatalf("flush pcap: %v", err)
-	}
 	if err := file.Sync(); err != nil {
 		log.Fatalf("sync pcap: %v", err)
 	}
