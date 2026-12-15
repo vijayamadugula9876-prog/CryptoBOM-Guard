@@ -52,8 +52,10 @@ readiness = round(100 - sum(r["risk_score"] for r in results) / len(results)) if
 counts = {s: sum(r["status"] == s for r in results) for s in POINTS}
 
 os.makedirs("report", exist_ok=True)
-json.dump({"quantum_readiness_score": readiness, "counts": counts, "findings": results},
-          open("report/risk.json", "w"), indent=2)
+report = {"quantum_readiness_score": readiness, "counts": counts, "findings": results}
+json.dump(report, open("report/risk.json", "w"), indent=2)
+# The dashboard page reads this file (a browser cannot fetch .json from a double-clicked page)
+open("report/risk.js", "w").write("window.RISK = " + json.dumps(report) + ";\n")
 
 print(f"Quantum readiness score: {readiness}/100")
 for r in results:
