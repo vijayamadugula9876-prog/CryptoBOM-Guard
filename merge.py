@@ -11,7 +11,7 @@ services = json.load(open("contract/services.json"))
 merged, errors = {}, []
 
 for path in sorted(glob.glob("out/*.json")):
-    if path == "out/merged.json":
+    if path.endswith(("merged.json", "cbom.json")):
         continue
     for i, f in enumerate(json.load(open(path))):
         where = f"{path} item {i}"
