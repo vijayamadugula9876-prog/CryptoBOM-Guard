@@ -4,54 +4,103 @@
 "planted_weaknesses": [
     {
         "id": "WEAK-001",
+        "service": "python-auth-service",
         "layer": "source_code",
-        "file": "sample_vulnerable.py",
-        "line": 7,
+        "file": "testrepo/sample_vulnerable.py",
+        "line": 5,
         "algorithm": "MD5",
+        "key_size": 128,
         "category": "Deprecated Hash",
         "expected_severity": "HIGH"
     },
     {
         "id": "WEAK-002",
+        "service": "python-auth-service",
         "layer": "source_code",
-        "file": "sample_vulnerable.py",
-        "line": 8,
+        "file": "testrepo/sample_vulnerable.py",
+        "line": 6,
         "algorithm": "SHA-1",
+        "key_size": 160,
         "category": "Deprecated Hash",
         "expected_severity": "HIGH"
     },
     {
         "id": "WEAK-003",
+        "service": "python-auth-service",
         "layer": "source_code",
-        "file": "sample_vulnerable.py",
-        "line": 13,
-        "algorithm": "RSA-1024",
+        "file": "testrepo/sample_vulnerable.py",
+        "line": 9,
+        "algorithm": "RSA",
+        "key_size": 1024,
         "category": "Quantum-Vulnerable Asymmetric key",
         "expected_severity": "CRITICAL"
     },
     {
         "id": "WEAK-004",
+        "service": "python-auth-service",
         "layer": "source_code",
-        "file": "sample_vulnerable.py",
-        "line": 15,
-        "algorithm": "DES-ECB",
+        "file": "testrepo/sample_vulnerable.py",
+        "line": 11,
+        "algorithm": "DES",
+        "key_size": 56,
         "category": "Broken Block Cipher",
         "expected_severity": "CRITICAL"
     },
     {   "id": "WEAK-005",
+        "service": "legacy-auth-binary",
         "layer": "compiled_binary",
-        "target": "mock_legacy_auth.bin",
+        "file": "testrepo/mock_legacy_auth.bin",
+        "line": null,
         "signature_type": "OpenSSL_EVP_md5_symbol",
         "algorithm": "MD5",
+        "key_size":  128,
+        "category": "Deprecated Hash",
         "expected_severity": "HIGH"
     },
     {   "id": "WEAK-006",
-        "layer": "compiled binary",
-        "target": "mock_payment_service.bin",
-        "signature_type": "AES_128_DSBOX_constant",
-        "algorithm": "AES-128",
+        "service": "payment-service-binary",
+        "layer": "compiled_binary",
+        "file": "testrepo/mock_payment_service.bin",
+        "line": null,
+        "signature_type": "AES_128_SBOX_constant",
+        "algorithm": "AES",
+        "key_size": 128,
+        "category": "Weak Block Cipher Mode (ECB)",
         "expected_severity": "MEDIUM"
-    }
+    },
+    {
+        "id": "WEAK-007",
+        "service": "java-legacy-service",
+        "layer": "source_code",
+        "file": "testrepo/SampleVulnerable.java",
+        "line": 5,
+        "algorithm": "SHA-1",
+        "key_size": 160,
+        "category": "Deprecated Hash",
+        "expected_severity": "HIGH"
+    },
+    {
+        "id": "WEAK-008",
+        "service": "java-legacy-service",
+        "layer": "source_code",
+        "file": "testrepo/SampleVulnerable.java",
+        "line": 6,
+        "algorithm": "DES",
+        "key_size": 56,
+        "category": "Broken Block Cipher",
+        "expected_severity":"CRITICAL"
+    },
+    {   "id": "WEAK-009",
+        "service": "java-legacy-service",
+        "layer": "source_code",
+        "file": "testrepo/SampleVulnerable.java",
+        "line": 7,
+        "algorithm": "RC4",
+        "key_size": 128,
+        "category": "Broken Stream Cipher",
+        "expected_severity":"CRITICAL"
+}
+
 ]
 
-}
+}  

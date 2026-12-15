@@ -1,6 +1,6 @@
 import hashlib
 from Crypto.Cipher import DES
-from Crypto.publicKey import RSA
+from Crypto.PublicKey import RSA
  def legacy_hash(password: str) -> str:
     md5_digest = hashlib.md5(password.encode()).hexdigest()
     sha1_digest = hashlib.sha1(password.encode()).hexdigest()
