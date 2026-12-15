@@ -9,4 +9,4 @@ def generate_weak_keys():
     rsa_key = RSA.generate(1024)
     des_key = b"8bytekey"
     cipher = DES.new(des_key, DES.MODE_ECB)
-    return rsa_key, ciphers
+    return rsa_key, cipher
