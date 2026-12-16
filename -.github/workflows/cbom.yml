@@ -1,0 +1,42 @@
+name: CBOM build and check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  cbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install schema validator
+        run: python -m pip install "cyclonedx-python-lib[json-validation]"
+
+      - name: Merge findings
+        run: python merge.py
+
+      - name: Build CBOM
+        run: python cbom/make_cbom.py
+
+      - name: Add risk scores
+        run: python cbom/risk.py
+
+      - name: Check CBOM against CycloneDX 1.6
+        run: python cbom/validate.py
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cbom-results
+          path: |
+            out/cbom.json
+            report/risk.json
+          if-no-files-found: warn
