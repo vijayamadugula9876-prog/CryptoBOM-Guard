@@ -1,0 +1,35 @@
+[
+  {
+    "service": "auth-service",
+    "algorithm": "AES",
+    "key_size": null,
+    "usage": "encryption",
+    "source": "binary",
+    "location": "bin/auth",
+    "confidence": "medium",
+    "asset_tier": 1,
+    "data_retention_years": 1
+  },
+  {
+    "service": "payment-service",
+    "algorithm": "RSA",
+    "key_size": 1024,
+    "usage": "certificate",
+    "source": "tls",
+    "location": "payment-service:443",
+    "confidence": "high",
+    "asset_tier": 0,
+    "data_retention_years": 7
+  },
+  {
+    "service": "payment-service",
+    "algorithm": "MD5",
+    "key_size": null,
+    "usage": "hash",
+    "source": "code",
+    "location": "app/pay.py:12",
+    "confidence": "high",
+    "asset_tier": 0,
+    "data_retention_years": 7
+  }
+]
