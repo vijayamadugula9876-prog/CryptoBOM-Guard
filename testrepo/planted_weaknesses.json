@@ -51,7 +51,7 @@
         "layer": "compiled_binary",
         "file": "testrepo/mock_legacy_auth.bin",
         "line": null,
-        "signature_type": "OpenSSL_EVP_md5_symbol",
+        "signature_type": "EVP_md5",
         "algorithm": "MD5",
         "key_size":  128,
         "category": "Deprecated Hash",
@@ -62,7 +62,7 @@
         "layer": "compiled_binary",
         "file": "testrepo/mock_payment_service.bin",
         "line": null,
-        "signature_type": "AES_128_SBOX_constant",
+        "signature_type": "AES_128_ECB",
         "algorithm": "AES",
         "key_size": 128,
         "category": "Weak Block Cipher Mode (ECB)",
@@ -90,7 +90,7 @@
         "category": "Broken Block Cipher",
         "expected_severity":"CRITICAL"
     },
-    {   "id": "WEAK-009",
+    {  "id": "WEAK-009",
         "service": "java-legacy-service",
         "layer": "source_code",
         "file": "testrepo/SampleVulnerable.java",
@@ -99,7 +99,29 @@
         "key_size": 128,
         "category": "Broken Stream Cipher",
         "expected_severity":"CRITICAL"
-}
+    },
+     {  "id": "WEAK-10",
+        "service": "legacy-auth-binary",
+        "layer": "compiled_binary",
+        "file": "testrepo/mock_legacy_auth.bin",
+        "line": null,
+        "signature_type": "EVP_sha1",
+        "algorithm": "SHA-1",
+        "key_size": 160,
+        "category": "Deprecated Hash",
+        "expected_severity":"HIGH"
+},
+{       "id": "WEAK-011",
+        "service": "legacy-auth-binary",
+        "layer": "compiled_binary",
+        "file": "testrepo/mock_legacy_auth.bin",
+        "line": null,
+        "signature_type": "RSA_public_decrypt",
+        "algorithm": "RSA",
+        "key_size": 1024,
+        "category": "Quantum-Vulnerable Asymmetric Key",
+        "expected_severity":"CRITICAL"
+}    
 
 ]
 
