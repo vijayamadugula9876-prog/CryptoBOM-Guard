@@ -5,7 +5,7 @@
     "key_size": 160,
     "usage": "hash",
     "source": "code",
-    "location": "source-scanner/lakshmi_java_test.java:7",
+    "location": "testrepo/SampleVulnerable.java:5",
     "confidence": "high"
   },
   {
@@ -14,7 +14,7 @@
     "key_size": 56,
     "usage": "encryption",
     "source": "code",
-    "location": "source-scanner/lakshmi_java_test.java:8",
+    "location": "testrepo/SampleVulnerable.java:6",
     "confidence": "high"
   },
   {
@@ -23,7 +23,7 @@
     "key_size": 128,
     "usage": "encryption",
     "source": "code",
-    "location": "source-scanner/lakshmi_java_test.java:9",
+    "location": "testrepo/SampleVulnerable.java:7",
     "confidence": "high"
   }
 ]
