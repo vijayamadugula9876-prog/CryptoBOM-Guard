@@ -62,6 +62,19 @@ function Graph({ findings }) {
           h("text", { textAnchor: "middle", y: 32 + n.score / 12, fontSize: 12, fill: "var(--text)" }, n.text))));
 }
 
+
+// One-line fix for each weak algorithm, used in the "Fix this" column.
+function fixFor(f) {
+  const a = (f.algorithm || "").toUpperCase();
+  const n = f.key_size;
+  if (a === "MD5" || a === "SHA-1" || a === "SHA1") return "Use SHA-256 or SHA-3";
+  if (a === "DES" || a === "3DES" || a === "RC4") return "Use AES-256-GCM";
+  if (a === "RSA") return n && n < 2048 ? "Use RSA 3072 now, plan ML-DSA / ML-KEM" : "Plan a move to ML-KEM / ML-DSA";
+  if (a === "AES") return !n ? "Check the key size and use AES-256" : n < 256 ? "Prefer AES-256, and use GCM instead of ECB" : "None needed";
+  if (["ECDH", "ECDSA", "DH", "DSA", "ECC"].includes(a)) return "Plan a move to ML-KEM / ML-DSA";
+  return "None needed";
+}
+
 function App() {
   const data = window.RISK;
   const [filter, setFilter] = useState(null);
@@ -88,13 +101,13 @@ function App() {
     h("div", { className: "card" },
       h("h2", null, filter ? `Findings: ${filter} (click the card again to clear)` : "All findings, highest risk first"),
       h("div", { className: "tablewrap" }, h("table", null,
-        h("thead", null, h("tr", null, ["Risk", "Status", "Service", "Algorithm", "Where", "Why"].map(t => h("th", { key: t }, t)))),
+        h("thead", null, h("tr", null, ["Risk", "Status", "Service", "Algorithm", "Where", "Why", "Fix this"].map(t => h("th", { key: t }, t)))),
         h("tbody", null, rows.map((f, i) => h("tr", { key: i },
           h("td", { className: "score" }, f.risk_score),
           h("td", null, h("span", { className: "badge", style: { color: COLOR[f.status] } }, f.status),
             f.harvest_now_decrypt_later ? h("span", { className: "tag", title: "Harvest Now, Decrypt Later" }, "HNDL") : null),
           h("td", null, f.service), h("td", null, label(f)),
-          h("td", null, f.source + ": " + f.location), h("td", null, f.reason)))))),
+          h("td", null, f.source + ": " + f.location), h("td", null, f.reason), h("td", null, fixFor(f))))))),
       rows.length ? null : h("div", { className: "empty" }, "Nothing to show.")));
 }
 

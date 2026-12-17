@@ -10,10 +10,22 @@ ALLOWED = {
 services = json.load(open("contract/services.json"))
 merged, errors = {}, []
 
-for path in sorted(glob.glob("out/*.json")):
+RANK = {"low": 0, "medium": 1, "high": 2}
+per_file, dupes = {}, 0
+
+for path in sorted(p.replace("\\", "/") for p in glob.glob("out/*.json")):
     if path.endswith(("merged.json", "cbom.json")):
         continue
-    for i, f in enumerate(json.load(open(path))):
+    try:
+        items = json.load(open(path))
+    except json.JSONDecodeError as e:
+        errors.append(f"{path}: not valid JSON ({e}). Ask the owner to rerun their scanner.")
+        continue
+    if not isinstance(items, list):
+        errors.append(f"{path}: must contain a list of findings, [ ... ]")
+        continue
+    per_file[path] = len(items)
+    for i, f in enumerate(items):
         where = f"{path} item {i}"
         if set(f) != FIELDS:
             errors.append(f"{where}: missing or extra fields {sorted(set(f) ^ FIELDS)}")
@@ -27,9 +39,20 @@ for path in sorted(glob.glob("out/*.json")):
             errors.append(f"{where}: unknown service '{f['service']}'")
             continue
         key = (f["service"], f["algorithm"], f["key_size"], f["location"])
+        if key in merged:
+            dupes += 1
+            if RANK[f["confidence"]] <= RANK[merged[key]["confidence"]]:
+                continue
         merged[key] = {**f, **services[f["service"]]}
 
+for name in ("source", "binary", "network"):
+    if f"out/{name}.json" not in per_file:
+        errors.append(f"out/{name}.json is missing. Its owner must push it.")
 if errors:
     sys.exit("\n".join(errors))
 json.dump(list(merged.values()), open("out/merged.json", "w"), indent=2)
 print(f"OK: {len(merged)} findings written to out/merged.json")
+for path, n in per_file.items():
+    print(f"  {path}: {n}")
+if dupes:
+    print(f"  {dupes} exact duplicate(s) removed")
