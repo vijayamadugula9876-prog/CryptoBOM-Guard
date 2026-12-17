@@ -24,7 +24,7 @@ function Gauge({ score }) {
 }
 
 function Graph({ findings }) {
-  const W = 640, H = 400;
+  const W = 720, H = 520;
   const layout = useMemo(() => {
     const nodes = [], links = [], byId = {};
     const rank = s => STATUSES.indexOf(s);
@@ -37,13 +37,15 @@ function Graph({ findings }) {
       if (!links.some(l => l.source === s.id && l.target === a.id)) links.push({ source: s.id, target: a.id });
     });
     const sim = d3.forceSimulation(nodes)
-      .force("link", d3.forceLink(links).id(d => d.id).distance(150))
-      .force("charge", d3.forceManyBody().strength(-900))
+      .force("link", d3.forceLink(links).id(d => d.id).distance(120).strength(0.7))
+      .force("charge", d3.forceManyBody().strength(-260))
+      .force("x", d3.forceX(W / 2).strength(0.07))
+      .force("y", d3.forceY(H / 2).strength(0.07))
       .force("center", d3.forceCenter(W / 2, H / 2))
-      .force("collide", d3.forceCollide(d => d.kind === 'service' ? 80 : 55))
+      .force("collide", d3.forceCollide(d => d.kind === 'service' ? 70 : 44))
       .stop();
     for (let i = 0; i < 300; i++) sim.tick();
-    nodes.forEach(n => { n.x = Math.max(80, Math.min(W - 80, n.x)); n.y = Math.max(40, Math.min(H - 50, n.y)); });
+    nodes.forEach(n => { n.x = Math.max(70, Math.min(W - 70, n.x)); n.y = Math.max(40, Math.min(H - 50, n.y)); });
     return { nodes, links };
   }, [findings]);
 
@@ -67,12 +69,30 @@ function Graph({ findings }) {
 function fixFor(f) {
   const a = (f.algorithm || "").toUpperCase();
   const n = f.key_size;
+  if (f.status === "Acceptable") return /ECB/i.test(f.location) ? "Use GCM instead of ECB" : "None needed";
   if (a === "MD5" || a === "SHA-1" || a === "SHA1") return "Use SHA-256 or SHA-3";
   if (a === "DES" || a === "3DES" || a === "RC4") return "Use AES-256-GCM";
   if (a === "RSA") return n && n < 2048 ? "Use RSA 3072 now, plan ML-DSA / ML-KEM" : "Plan a move to ML-KEM / ML-DSA";
   if (a === "AES") return !n ? "Check the key size and use AES-256" : n < 256 ? "Prefer AES-256, and use GCM instead of ECB" : "None needed";
   if (["ECDH", "ECDSA", "DH", "DSA", "ECC"].includes(a)) return "Plan a move to ML-KEM / ML-DSA";
   return "None needed";
+}
+
+function HowScored({ findings }) {
+  const top = findings[0];
+  return h("div", { className: "card" },
+    h("h2", null, "How the score works"),
+    h("p", null, "Each finding scores ", h("b", null, "points x tier weight x retention weight"),
+      ", scaled so the worst possible finding is 100. The readiness score is 100 minus the average finding score."),
+    h("div", { className: "tablewrap" }, h("table", null,
+      h("thead", null, h("tr", null, ["Points", "Tier weight", "Retention weight"].map(t => h("th", { key: t }, t)))),
+      h("tbody", null, h("tr", null,
+        h("td", null, "Broken now 3, Quantum-vulnerable 2, Needs review 1, Acceptable 0"),
+        h("td", null, "Tier 0 = 3, tier 1 = 2, other tiers = 1"),
+        h("td", null, "Under 2 years = 1, 2 to 5 years = 2, over 5 years = 3")))),
+    ),
+    top ? h("p", { className: "muted" }, h("b", null, "Example, the top finding: "), label(top) + " in " + top.service + ". " + top.score_formula + ".") : null,
+    h("p", { className: "muted" }, "HNDL means Harvest Now, Decrypt Later: someone can record this traffic today and decrypt it once quantum computers exist. Hover over any risk number in the table to see its working."));
 }
 
 function App() {
@@ -103,12 +123,13 @@ function App() {
       h("div", { className: "tablewrap" }, h("table", null,
         h("thead", null, h("tr", null, ["Risk", "Status", "Service", "Algorithm", "Where", "Why", "Fix this"].map(t => h("th", { key: t }, t)))),
         h("tbody", null, rows.map((f, i) => h("tr", { key: i },
-          h("td", { className: "score" }, f.risk_score),
+          h("td", { className: "score", title: f.score_formula }, f.risk_score),
           h("td", null, h("span", { className: "badge", style: { color: COLOR[f.status] } }, f.status),
             f.harvest_now_decrypt_later ? h("span", { className: "tag", title: "Harvest Now, Decrypt Later" }, "HNDL") : null),
           h("td", null, f.service), h("td", null, label(f)),
           h("td", null, f.source + ": " + f.location), h("td", null, f.reason), h("td", null, fixFor(f))))))),
-      rows.length ? null : h("div", { className: "empty" }, "Nothing to show.")));
+      rows.length ? null : h("div", { className: "empty" }, "Nothing to show.")),
+    h(HowScored, { findings: data.findings }));
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(h(App));

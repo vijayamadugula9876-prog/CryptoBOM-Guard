@@ -7,6 +7,7 @@ SAFE = {"SHA-256", "SHA-384", "SHA-512", "ML-KEM", "ML-DSA"}
 
 POINTS = {"Broken now": 3, "Quantum-vulnerable": 2, "Needs review": 1, "Acceptable": 0}
 HNDL_USES = {"key_exchange", "encryption", "certificate"}
+MAX_RAW = 27  # 3 points x tier weight 3 x retention weight 3
 
 
 def classify(f):
@@ -42,36 +43,51 @@ for n, f in enumerate(json.load(open("out/merged.json")), 1):
     status, why = classify(f)
     hndl = status in ("Quantum-vulnerable", "Broken now") and \
         f["algorithm"].upper() in QUANTUM and f["usage"] in HNDL_USES
-    raw = POINTS[status] * tier_weight(f["asset_tier"]) * retention_weight(f["data_retention_years"])
+    pts = POINTS[status]
+    tw = tier_weight(f["asset_tier"])
+    rw = retention_weight(f["data_retention_years"])
+    raw = pts * tw * rw
+    score = round(raw * 100 / MAX_RAW)
+    years = f["data_retention_years"]
+    formula = (f"{pts} points ({status}) x {tw} (tier {f['asset_tier']}) x {rw} "
+               f"(data kept {years} year{'s' if years != 1 else ''}) = {raw} of {MAX_RAW}, so the score is {score}")
     results.append({**f, "ref": f"crypto-{n}", "status": status, "reason": why,
                     "harvest_now_decrypt_later": hndl,
-                    "risk_score": round(raw * 100 / 27)})
+                    "points": pts, "tier_weight": tw, "retention_weight": rw,
+                    "score_formula": formula, "risk_score": score})
 
-results.sort(key=lambda r: -r["risk_score"])
+# Highest risk first. On a tie, Harvest Now Decrypt Later findings come first.
+results.sort(key=lambda r: (-r["risk_score"], not r["harvest_now_decrypt_later"], r["service"], r["location"]))
 readiness = round(100 - sum(r["risk_score"] for r in results) / len(results)) if results else 100
 counts = {s: sum(r["status"] == s for r in results) for s in POINTS}
+summary = {"quantum_readiness_score": readiness, "counts": counts, "findings": results}
 
-# Copy the risk labels into the CBOM (make_cbom.py must have run first)
+os.makedirs("report", exist_ok=True)
+json.dump(summary, open("report/risk.json", "w"), indent=2)
+# The dashboard reads this file, so it also works when opened by double-clicking.
+open("report/risk.js", "w").write("window.RISK = " + json.dumps(summary, indent=2) + ";\n")
+
+# Write the labels into the CBOM too, so the CBOM carries the risk.
 if os.path.exists("out/cbom.json"):
     cbom = json.load(open("out/cbom.json"))
     by_ref = {r["ref"]: r for r in results}
-    for comp in cbom["components"]:
-        r = by_ref.get(comp["bom-ref"])
-        if r:
-            comp["properties"] = [p for p in comp["properties"] if not p["name"].startswith("cryptobom:risk")] + [
-                {"name": "cryptobom:risk_status", "value": r["status"]},
-                {"name": "cryptobom:risk_score", "value": str(r["risk_score"])},
-                {"name": "cryptobom:risk_hndl", "value": str(r["harvest_now_decrypt_later"]).lower()},
-                {"name": "cryptobom:risk_reason", "value": r["reason"]},
-            ]
-    cbom["metadata"]["properties"] = [{"name": "cryptobom:quantum_readiness_score", "value": str(readiness)}]
+    for c in cbom.get("components", []):
+        r = by_ref.get(c.get("bom-ref"))
+        if not r:
+            continue
+        props = [p for p in c.get("properties", []) if not p["name"].startswith("cryptobom:risk")]
+        props += [
+            {"name": "cryptobom:risk_status", "value": r["status"]},
+            {"name": "cryptobom:risk_score", "value": str(r["risk_score"])},
+            {"name": "cryptobom:risk_hndl", "value": str(r["harvest_now_decrypt_later"])},
+            {"name": "cryptobom:risk_reason", "value": r["reason"]},
+        ]
+        c["properties"] = props
+    meta = cbom.setdefault("metadata", {})
+    mprops = [p for p in meta.get("properties", []) if p["name"] != "cryptobom:quantum_readiness_score"]
+    mprops.append({"name": "cryptobom:quantum_readiness_score", "value": str(readiness)})
+    meta["properties"] = mprops
     json.dump(cbom, open("out/cbom.json", "w"), indent=2)
-
-os.makedirs("report", exist_ok=True)
-report = {"quantum_readiness_score": readiness, "counts": counts, "findings": results}
-json.dump(report, open("report/risk.json", "w"), indent=2)
-# The dashboard page reads this file (a browser cannot fetch .json from a double-clicked page)
-open("report/risk.js", "w").write("window.RISK = " + json.dumps(report) + ";\n")
 
 print(f"Quantum readiness score: {readiness}/100")
 for r in results:
