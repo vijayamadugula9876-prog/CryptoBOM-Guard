@@ -1,6 +1,15 @@
 [
   {
     "service": "auth-service",
+    "algorithm": "RSA",
+    "key_size": 1024,
+    "usage": "signature",
+    "source": "binary",
+    "location": "testrepo/mock_cert_bundle.bin:OID_2A864886F70D010101",
+    "confidence": "high"
+  },
+  {
+    "service": "auth-service",
     "algorithm": "MD5",
     "key_size": 128,
     "usage": "hash",
@@ -21,7 +30,7 @@
     "service": "auth-service",
     "algorithm": "RSA",
     "key_size": 1024,
-    "usage": "asymmetric",
+    "usage": "signature",
     "source": "binary",
     "location": "testrepo/mock_legacy_auth.bin:RSA_public_decrypt",
     "confidence": "high"

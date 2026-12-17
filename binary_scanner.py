@@ -3,8 +3,9 @@ import os
 SIGNATURES = [
     (b"EVP_md5", "MD5", 128, "hash"),
     (b"EVP_sha1", "SHA-1", 160, "hash"),
-    (b"RSA_public_decrypt", "RSA", 1024, "asymmetric"),
+    (b"RSA_public_decrypt", "RSA", 1024, "signature"),
     (b"AES_128_ECB", "AES", 128, "encryption"),
+    (b"\x2a\x86\x48\x86\xf7\x0d\x01\x01\x01", "RSA", 1024, "signature"),
 ]
 findings = []
 for filename in sorted(os.listdir("testrepo")):
@@ -22,7 +23,7 @@ for filename in sorted(os.listdir("testrepo")):
                     "key_size": key_size,
                     "usage": usage,
                     "source": "binary",
-                    "location": f"{filepath}:{sig.decode()}",
+                    "location": f"{filepath}:{'OID_2A864886F70D010101' if sig.startswith(b'\x2a') else sig.decode()}",
                     "confidence": "high",
                 })
 os.makedirs("out", exist_ok=True)
