@@ -1,6 +1,6 @@
 # Week 1 network capture (Part C)
 
-This Go utility uses libpcap through `gopacket/pcap` to passively record matching network packets into a standard `.pcap` file. It does not initiate a connection or change a service. The pcap is the capture artifact for the first milestone; parsing negotiated cipher suites and X.509 certificate metadata into `out/network.json` is the next fingerprinter step.
+This Go utility can passively record packets with libpcap or actively connect to an authorized TLS server to inspect its leaf certificate. The certificate probe writes public key type, key size, and certificate signature algorithm findings to `../out/network.json` (the repository's `out/network.json`). It does not save private key material.
 
 The JSON output must follow the shared contract in `../README.md`: `service`, `algorithm`, `key_size`, `usage`, `source`, `location`, and `confidence`. Keep the sample in `out/network.json` unchanged until a real capture has been parsed and mapped to a service listed in `../contract/services.json`.
 
@@ -32,6 +32,22 @@ go run . -interface "\Device\NPF_{INTERFACE-GUID}" -filter "host 203.0.113.10 an
 ```
 
 The interface name and IP above are examples; replace them with your capture interface and an authorized target. The capture records packets matched during the time window, so generate the test HTTPS connection while it is running.
+
+## Probe a server certificate
+
+From this directory, pass a TLS server as `host:port`. The service must exist in `../contract/services.json`; the default is `example-test-site`.
+
+```powershell
+go run . -certificate example-test-site:443
+```
+
+To select another contracted service or output location:
+
+```powershell
+go run . -certificate example-test-site:443 -service example-test-site -certificate-output ../out/network.json -timeout 10s
+```
+
+The probe writes two findings with usage `certificate`: the public key algorithm and bit size, and the X.509 signature algorithm (whose key size is null). The output path is relative to the `network` directory by default, so `../out/network.json` resolves to the shared output file.
 
 ## Inspect the saved capture
 
