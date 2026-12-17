@@ -1,3 +1,4 @@
+
 name: Tree-sitter Source Scanner
 
 on:
@@ -9,6 +10,7 @@ on:
 jobs:
   source-scan:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -16,8 +18,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Tree-sitter
-        run: python -m pip install tree-sitter-language-pack==1.29.0
+      - name: Install Dependencies
+        run: python -m pip install -r requirements.txt
 
       - name: Run Scanner
         run: |
