@@ -1,26 +1,27 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:f319c292-dae7-4938-8e2b-8f06c1ba91ba",
+  "serialNumber": "urn:uuid:0497fa99-2756-48b8-9ea3-1d9e573e512a",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-15T10:34:35+00:00"
+    "timestamp": "2026-12-17T10:48:03+00:00"
   },
   "components": [
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto-1",
-      "name": "AES",
+      "name": "RSA",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
-          "primitive": "block-cipher"
+          "primitive": "signature",
+          "parameterSetIdentifier": "1024"
         }
       },
       "evidence": {
         "occurrences": [
           {
-            "location": "bin/auth"
+            "location": "testrepo/mock_cert_bundle.bin:OID_2A864886F70D010101"
           }
         ]
       },
@@ -31,7 +32,7 @@
         },
         {
           "name": "cryptobom:usage",
-          "value": "encryption"
+          "value": "signature"
         },
         {
           "name": "cryptobom:source",
@@ -39,7 +40,7 @@
         },
         {
           "name": "cryptobom:confidence",
-          "value": "medium"
+          "value": "high"
         },
         {
           "name": "cryptobom:asset_tier",
@@ -54,6 +55,96 @@
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto-2",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "128"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/mock_legacy_auth.bin:EVP_md5"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "hash"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "binary"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-3",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "160"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/mock_legacy_auth.bin:EVP_sha1"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "hash"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "binary"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-4",
       "name": "RSA",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -65,7 +156,52 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "payment-service:443"
+            "location": "testrepo/mock_legacy_auth.bin:RSA_public_decrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "signature"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "binary"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-5",
+      "name": "AES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "128"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/mock_payment_service.bin:AES_128_ECB"
           }
         ]
       },
@@ -76,11 +212,11 @@
         },
         {
           "name": "cryptobom:usage",
-          "value": "certificate"
+          "value": "encryption"
         },
         {
           "name": "cryptobom:source",
-          "value": "tls"
+          "value": "binary"
         },
         {
           "name": "cryptobom:confidence",
@@ -98,25 +234,115 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-3",
-      "name": "MD5",
+      "bom-ref": "crypto-6",
+      "name": "AES",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
-          "primitive": "hash"
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "128"
         }
       },
       "evidence": {
         "occurrences": [
           {
-            "location": "app/pay.py:12"
+            "location": "example-test-site:443"
           }
         ]
       },
       "properties": [
         {
           "name": "cryptobom:service",
-          "value": "payment-service"
+          "value": "example-test-site"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "tls"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-7",
+      "name": "ML-KEM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "example-test-site:443"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "example-test-site"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "key_exchange"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "tls"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-8",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "128"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/sample_vulnerable.py:5"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
         },
         {
           "name": "cryptobom:usage",
@@ -132,11 +358,281 @@
         },
         {
           "name": "cryptobom:asset_tier",
-          "value": "0"
+          "value": "1"
         },
         {
           "name": "cryptobom:data_retention_years",
-          "value": "7"
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-9",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "160"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/sample_vulnerable.py:6"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "hash"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-10",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "1024"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/sample_vulnerable.py:9"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "signature"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-11",
+      "name": "DES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "56"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/sample_vulnerable.py:11"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-12",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "160"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/SampleVulnerable.java:5"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "hash"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-13",
+      "name": "DES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "56"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/SampleVulnerable.java:6"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-14",
+      "name": "RC4",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "parameterSetIdentifier": "128"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/SampleVulnerable.java:7"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
         }
       ]
     }
