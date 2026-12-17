@@ -1,0 +1,20 @@
+[
+  {
+    "service": "auth-service",
+    "algorithm": "SHA-1",
+    "key_size": 160,
+    "usage": "hash",
+    "source": "code",
+    "location": "source-scanner/extra_test.py:4",
+    "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "DES",
+    "key_size": 56,
+    "usage": "encryption",
+    "source": "code",
+    "location": "source-scanner/extra_test.py:5",
+    "confidence": "high"
+  }
+]

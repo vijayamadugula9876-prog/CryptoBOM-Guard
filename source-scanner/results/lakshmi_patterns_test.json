@@ -1,0 +1,38 @@
+[
+  {
+    "service": "auth-service",
+    "algorithm": "MD5",
+    "key_size": 128,
+    "usage": "hash",
+    "source": "code",
+    "location": "source-scanner/lakshmi_test.py:9",
+    "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "MD5",
+    "key_size": 128,
+    "usage": "hash",
+    "source": "code",
+    "location": "source-scanner/lakshmi_test.py:11",
+    "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "MD5",
+    "key_size": 128,
+    "usage": "hash",
+    "source": "code",
+    "location": "source-scanner/lakshmi_test.py:13",
+    "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "RSA",
+    "key_size": 1024,
+    "usage": "signature",
+    "source": "code",
+    "location": "source-scanner/lakshmi_test.py:17",
+    "confidence": "high"
+  }
+]
