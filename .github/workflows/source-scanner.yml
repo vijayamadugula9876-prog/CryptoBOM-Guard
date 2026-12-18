@@ -19,22 +19,21 @@ jobs:
           python-version: "3.12"
 
       - name: Install Dependencies
-        run: |
-          python -m pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt
 
       - name: Run Python Scanner
-        run: |
-          python source-scanner/parser.py \
-            --input sample_vulnerable.py \
-            --service auth-service \
-            --output out/source.json
+        run: >
+          python source-scanner/parser.py
+          --input sample_vulnerable.py
+          --service auth-service
+          --output out/source.json
 
       - name: Run Go Scanner
-        run: |
-          python source-scanner/go_scanner.py \
-            --input source-scanner/results/sample_vulnerable.go \
-            --service auth-service \
-            --output out/source.json
+        run: >
+          python source-scanner/go_scanner.py
+          --input source-scanner/results/sample_vulnerable.go
+          --service auth-service
+          --output out/source.json
 
       - name: Validate CBOM
         run: |
@@ -48,4 +47,3 @@ jobs:
           name: source-scanner-results
           path: out/source.json
           if-no-files-found: warn
-s
