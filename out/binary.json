@@ -1,5 +1,14 @@
 [
   {
+    "service": "payment-service",
+    "algorithm": "AES",
+    "key_size": 128,
+    "usage": "encryption",
+    "source": "binary",
+    "location": "testrepo/mock_aes_sbox.bin:AES_SBOX_256B",
+    "confidence": "medium"
+  },
+  {
     "service": "auth-service",
     "algorithm": "RSA",
     "key_size": 1024,
