@@ -61,5 +61,41 @@
     "source": "code",
     "location": "testrepo/SampleVulnerable.java:7",
     "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "MD5",
+    "key_size": 128,
+    "usage": "hash",
+    "source": "code",
+    "location": "source-scanner/results/sample_vulnerable.go:14",
+    "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "SHA-1",
+    "key_size": 160,
+    "usage": "hash",
+    "source": "code",
+    "location": "source-scanner/results/sample_vulnerable.go:15",
+    "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "DES",
+    "key_size": 56,
+    "usage": "encryption",
+    "source": "code",
+    "location": "source-scanner/results/sample_vulnerable.go:17",
+    "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "RSA",
+    "key_size": 1024,
+    "usage": "signature",
+    "source": "code",
+    "location": "source-scanner/results/sample_vulnerable.go:19",
+    "confidence": "high"
   }
 ]
