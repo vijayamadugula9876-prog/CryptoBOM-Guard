@@ -1,12 +1,12 @@
 # Week 1 network capture (Part C)
 
-This Go utility can passively record packets with libpcap or actively connect to an authorized TLS server to inspect its leaf certificate. The certificate probe writes public key type, key size, and certificate signature algorithm findings to `../out/network.json` (the repository's `out/network.json`). It does not save private key material.
+This Go utility can passively record packets with libpcap or actively connect to an authorized TLS server to inspect both the negotiated TLS parameters and leaf certificate in one run. The probe writes cipher and key-exchange findings to `../out/network.json` and certificate public key type, key size, and normalized signature algorithm findings (`SHA-1`, `MD5`, `SHA-256`, etc.) to `../out/certificate.json`. It does not save private key material.
 
 The JSON output must follow the shared contract in `../README.md`: `service`, `algorithm`, `key_size`, `usage`, `source`, `location`, and `confidence`. Keep the sample in `out/network.json` unchanged until a real capture has been parsed and mapped to a service listed in `../contract/services.json`.
 
 ## Requirements
 
-- Go 1.22 or newer
+- Go 1.25 or newer (required for `tls.ConnectionState.CurveID`)
 - Npcap installed on Windows (or libpcap on Linux/macOS). A native Windows build also needs the Npcap SDK and a C compiler for Go cgo; on Linux, install the libpcap development package.
 - Permission to capture on the selected network interface; Windows may require an elevated terminal
 - An authorized TLS connection on the interface during the capture window
@@ -33,7 +33,7 @@ go run . -interface "\Device\NPF_{INTERFACE-GUID}" -filter "host 203.0.113.10 an
 
 The interface name and IP above are examples; replace them with your capture interface and an authorized target. The capture records packets matched during the time window, so generate the test HTTPS connection while it is running.
 
-## Probe a server certificate
+## Probe a TLS server (network.json + certificate.json)
 
 From this directory, pass a TLS server as `host:port`. The service must exist in `../contract/services.json`; the default is `example-test-site`.
 
@@ -41,13 +41,17 @@ From this directory, pass a TLS server as `host:port`. The service must exist in
 go run . -certificate example-test-site:443
 ```
 
-To select another contracted service or output location:
+To select another contracted service or output locations:
 
 ```powershell
-go run . -certificate example-test-site:443 -service example-test-site -certificate-output ../out/network.json -timeout 10s
+go run . -certificate example-test-site:443 -service example-test-site -network-output ../out/network.json -certificate-output ../out/certificate.json -timeout 10s
 ```
 
-The probe writes two findings with usage `certificate`: the public key algorithm and bit size, and the X.509 signature algorithm (whose key size is null). The output path is relative to the `network` directory by default, so `../out/network.json` resolves to the shared output file.
+A single TLS handshake writes both files without overwriting each other:
+- `../out/network.json`: negotiated encryption cipher (e.g. `AES` with bit size) and key exchange algorithm (e.g. `ML-KEM`, `ECDH`, or `RSA`).
+- `../out/certificate.json`: leaf certificate public key algorithm and bit size, and the normalized signature algorithm (`MD5`, `SHA-1`, `SHA-256`, `SHA-384`, `SHA-512`, `Ed25519`, with null key size).
+
+Paths are relative to the `network` directory by default, so `../out/network.json` and `../out/certificate.json` resolve to the shared `out/` directory.
 
 ## Inspect the saved capture
 

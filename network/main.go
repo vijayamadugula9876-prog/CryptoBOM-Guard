@@ -15,6 +15,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/google/gopacket"
@@ -23,9 +24,10 @@ import (
 )
 
 func main() {
-	certificateTarget := flag.String("certificate", "", "TLS server host:port to inspect (certificate probe mode)")
+	certificateTarget := flag.String("certificate", "", "TLS server host:port to inspect (writes network and certificate findings)")
 	service := flag.String("service", "example-test-site", "service name from ../contract/services.json")
-	certOutput := flag.String("certificate-output", "../out/network.json", "certificate findings JSON output path")
+	certOutput := flag.String("certificate-output", "../out/certificate.json", "certificate findings JSON output path")
+	netOutput := flag.String("network-output", "../out/network.json", "network findings JSON output path")
 	tlsTimeout := flag.Duration("timeout", 10*time.Second, "TLS connection timeout")
 	device := flag.String("interface", "", "capture interface name (required; list interfaces with -list)")
 	filter := flag.String("filter", "tcp port 443", "libpcap/BPF filter")
@@ -38,7 +40,7 @@ func main() {
 		if *tlsTimeout <= 0 {
 			log.Fatal("-timeout must be positive")
 		}
-		if err := probeCertificate(*certificateTarget, *service, *certOutput, *tlsTimeout); err != nil {
+		if err := probeTLS(*certificateTarget, *service, *netOutput, *certOutput, *tlsTimeout); err != nil {
 			log.Fatal(err)
 		}
 		return
@@ -124,25 +126,60 @@ type finding struct {
 	Confidence string `json:"confidence"`
 }
 
-func probeCertificate(target, service, output string, timeout time.Duration) error {
+func probeTLS(target, service, netOutput, certOutput string, timeout time.Duration) error {
 	conn, err := tls.DialWithDialer(&net.Dialer{Timeout: timeout}, "tcp", target, &tls.Config{MinVersion: tls.VersionTLS10})
 	if err != nil {
 		return fmt.Errorf("TLS connection to %s: %w", target, err)
 	}
 	defer conn.Close()
+
 	state := conn.ConnectionState()
 	if len(state.PeerCertificates) == 0 {
 		return fmt.Errorf("server %s supplied no certificate", target)
 	}
-	cert := state.PeerCertificates[0]
+
+	netFindings := buildNetworkFindings(state, service, target)
+	certFindings, keyAlgorithm, keySize, sigAlgorithm, err := buildCertificateFindings(state.PeerCertificates[0], service, target)
+	if err != nil {
+		return err
+	}
+
+	if err := writeFindings(netOutput, netFindings); err != nil {
+		return err
+	}
+	if err := writeFindings(certOutput, certFindings); err != nil {
+		return err
+	}
+
+	cipherName := tls.CipherSuiteName(state.CipherSuite)
+	log.Printf("TLS %s: cipher %s, key exchange %s; wrote %s", target, cipherName, keyExchangeLabel(state.CurveID), netOutput)
+	log.Printf("TLS %s: %s %d-bit key, signature %s (%s); wrote %s", target, keyAlgorithm, keySize, state.PeerCertificates[0].SignatureAlgorithm, sigAlgorithm, certOutput)
+	return nil
+}
+
+func buildNetworkFindings(state tls.ConnectionState, service, target string) []finding {
+	cipherAlg, cipherBits := cipherAlgorithmInfo(state.CipherSuite)
+	kexAlg, kexBits := keyExchangeInfo(state.CurveID)
+	return []finding{
+		{service, cipherAlg, cipherBits, "encryption", "tls", target, "high"},
+		{service, kexAlg, kexBits, "key_exchange", "tls", target, "high"},
+	}
+}
+
+func buildCertificateFindings(cert *x509.Certificate, service, target string) ([]finding, string, int, string, error) {
 	keyAlgorithm, keySize := publicKeyInfo(cert.PublicKey)
 	if keyAlgorithm == "" {
-		return fmt.Errorf("unsupported certificate public key type %T", cert.PublicKey)
+		return nil, "", 0, "", fmt.Errorf("unsupported certificate public key type %T", cert.PublicKey)
 	}
+	sigAlgorithm := signatureAlgorithmName(cert.SignatureAlgorithm)
 	findings := []finding{
 		{service, keyAlgorithm, &keySize, "certificate", "tls", target, "high"},
-		{service, signatureAlgorithmName(cert.SignatureAlgorithm), nil, "certificate", "tls", target, "high"},
+		{service, sigAlgorithm, nil, "certificate", "tls", target, "high"},
 	}
+	return findings, keyAlgorithm, keySize, sigAlgorithm, nil
+}
+
+func writeFindings(output string, findings []finding) error {
 	if err := os.MkdirAll(filepath.Dir(output), 0755); err != nil {
 		return fmt.Errorf("create output directory: %w", err)
 	}
@@ -153,8 +190,67 @@ func probeCertificate(target, service, output string, timeout time.Duration) err
 	if err := os.WriteFile(output, append(b, '\n'), 0644); err != nil {
 		return fmt.Errorf("write findings %q: %w", output, err)
 	}
-	log.Printf("TLS %s: %s %d-bit key, signature %s; wrote %s", target, keyAlgorithm, keySize, cert.SignatureAlgorithm, output)
 	return nil
+}
+
+func intPtr(v int) *int { return &v }
+
+func cipherAlgorithmInfo(id uint16) (string, *int) {
+	name := tls.CipherSuiteName(id)
+	switch {
+	case strings.Contains(name, "AES_128_"):
+		return "AES", intPtr(128)
+	case strings.Contains(name, "AES_256_"):
+		return "AES", intPtr(256)
+	case strings.Contains(name, "CHACHA20_"):
+		return "CHACHA20", intPtr(256)
+	case strings.Contains(name, "3DES_"):
+		return "3DES", intPtr(168)
+	case strings.Contains(name, "RC4_128_"):
+		return "RC4", intPtr(128)
+	case strings.Contains(name, "RC4_"):
+		return "RC4", nil
+	case strings.Contains(name, "DES_"):
+		return "DES", intPtr(56)
+	default:
+		return name, nil
+	}
+}
+
+const (
+	curveSecP256r1MLKEM768  tls.CurveID = 4587
+	curveSecP384r1MLKEM1024 tls.CurveID = 4589
+	curveMLKEM1024          tls.CurveID = 514
+)
+
+func keyExchangeInfo(curve tls.CurveID) (string, *int) {
+	switch curve {
+	case 0:
+		return "RSA", nil
+	case tls.X25519MLKEM768, curveSecP256r1MLKEM768, curveSecP384r1MLKEM1024, curveMLKEM1024:
+		return "ML-KEM", nil
+	case tls.X25519:
+		return "ECDH", intPtr(255)
+	case tls.CurveP256:
+		return "ECDH", intPtr(256)
+	case tls.CurveP384:
+		return "ECDH", intPtr(384)
+	case tls.CurveP521:
+		return "ECDH", intPtr(521)
+	default:
+		name := curve.String()
+		if strings.Contains(strings.ToUpper(name), "MLKEM") {
+			return "ML-KEM", nil
+		}
+		return name, nil
+	}
+}
+
+func keyExchangeLabel(curve tls.CurveID) string {
+	if curve == 0 {
+		return "RSA"
+	}
+	return curve.String()
 }
 
 func publicKeyInfo(key any) (string, int) {
@@ -170,4 +266,23 @@ func publicKeyInfo(key any) (string, int) {
 	}
 }
 
-func signatureAlgorithmName(a x509.SignatureAlgorithm) string { return a.String() }
+func signatureAlgorithmName(a x509.SignatureAlgorithm) string {
+	switch a {
+	case x509.MD2WithRSA:
+		return "MD2"
+	case x509.MD5WithRSA:
+		return "MD5"
+	case x509.SHA1WithRSA, x509.DSAWithSHA1, x509.ECDSAWithSHA1:
+		return "SHA-1"
+	case x509.SHA256WithRSA, x509.SHA256WithRSAPSS, x509.DSAWithSHA256, x509.ECDSAWithSHA256:
+		return "SHA-256"
+	case x509.SHA384WithRSA, x509.SHA384WithRSAPSS, x509.ECDSAWithSHA384:
+		return "SHA-384"
+	case x509.SHA512WithRSA, x509.SHA512WithRSAPSS, x509.ECDSAWithSHA512:
+		return "SHA-512"
+	case x509.PureEd25519:
+		return "Ed25519"
+	default:
+		return a.String()
+	}
+}

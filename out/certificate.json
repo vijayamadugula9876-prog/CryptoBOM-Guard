@@ -1,0 +1,20 @@
+[
+  {
+    "service": "example-test-site",
+    "algorithm": "ECDSA",
+    "key_size": 256,
+    "usage": "certificate",
+    "source": "tls",
+    "location": "example.com:443",
+    "confidence": "high"
+  },
+  {
+    "service": "example-test-site",
+    "algorithm": "SHA-256",
+    "key_size": null,
+    "usage": "certificate",
+    "source": "tls",
+    "location": "example.com:443",
+    "confidence": "high"
+  }
+]
