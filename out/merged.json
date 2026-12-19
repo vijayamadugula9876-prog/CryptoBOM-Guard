@@ -66,6 +66,28 @@
     "data_retention_years": 7
   },
   {
+    "service": "auth-service",
+    "algorithm": "RSA",
+    "key_size": 1024,
+    "usage": "signature",
+    "source": "binary",
+    "location": "testrepo/mock_container_image.tar: layer1/layer.tar: app/mock_cert_bundle.bin:OID_2A864886F70D010101",
+    "confidence": "high",
+    "asset_tier": 1,
+    "data_retention_years": 1
+  },
+  {
+    "service": "payment-service",
+    "algorithm": "AES",
+    "key_size": 128,
+    "usage": "encryption",
+    "source": "binary",
+    "location": "testrepo/mock_container_image.tar: layer2/layer.tar: app/mock_aes_sbox.bin:AES_SBOX_256B",
+    "confidence": "medium",
+    "asset_tier": 0,
+    "data_retention_years": 7
+  },
+  {
     "service": "example-test-site",
     "algorithm": "ECDSA",
     "key_size": 256,
