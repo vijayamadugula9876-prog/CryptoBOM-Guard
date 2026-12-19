@@ -183,7 +183,7 @@
       "category": "Quantum-Vulnerable Asymmetric Key",
       "expected_severity": "CRITICAL"
     },
-    { 
+    {
       "id": "WEAK-017",
       "service": "payment-service",
       "layer": "compiled_binary",
@@ -194,7 +194,30 @@
       "key_size": 128,
       "category": "Hardcoded Cryptographic Constant",
       "expected_severity": "MEDIUM"
-
+    },
+    {
+      "id": "WEAK-018",
+      "service": "auth-service",
+      "layer": "compiled_binary",
+      "file": "testrepo/mock_container_image.tar: layer1/layer.tar: app/mock_cert_bundle.bin",
+      "line": null,
+      "signature_type": "OID_2A864886F70D010101",
+      "algorithm": "RSA",
+      "key_size": 1024,
+      "category": "Quantum-Vulnerable Asymmetric Key",
+      "expected_severity": "CRITICAL"
+    },
+    {
+      "id": "WEAK-019",
+      "service": "payment-service",
+      "layer": "compiled_binary",
+      "file": "testrepo/mock_container_image.tar: layer2/layer.tar: app/mock_aes_sbox.bin",
+      "line": null,
+      "signature_type": "AES_SBOX_256B",
+      "algorithm": "AES",
+      "key_size": 128,
+      "category": "Hardcoded Cryptographic Constant",
+      "expected_severity": "MEDIUM"
     }
   ]
 }
