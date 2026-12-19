@@ -95,17 +95,44 @@ function HowScored({ findings }) {
     h("p", { className: "muted" }, "HNDL means Harvest Now, Decrypt Later: someone can record this traffic today and decrypt it once quantum computers exist. Hover over any risk number in the table to see its working."));
 }
 
+// One card per service: how many findings, and the worst status it has.
+function ServiceSummary({ findings, service, setService }) {
+  const names = [...new Set(findings.map(f => f.service))];
+  const cards = names.map(name => {
+    const mine = findings.filter(f => f.service === name);
+    const worst = STATUSES.find(s => mine.some(f => f.status === s)) || "Acceptable";
+    const top = Math.max(...mine.map(f => f.risk_score));
+    const hndl = mine.filter(f => f.harvest_now_decrypt_later).length;
+    return { name, n: mine.length, worst, top, hndl };
+  }).sort((a, b) => b.top - a.top);
+  return h("div", { className: "card svc-card" },
+    h("h2", null, "By service (click one to filter the table)"),
+    h("div", { className: "svc-grid" }, cards.map(c =>
+      h("button", { key: c.name, className: "svc", style: { borderLeftColor: COLOR[c.worst] },
+                    "aria-pressed": service === c.name, onClick: () => setService(service === c.name ? null : c.name) },
+        h("b", null, c.name),
+        h("span", null, `${c.n} finding${c.n === 1 ? "" : "s"}, highest risk ${c.top}`),
+        h("span", { style: { color: COLOR[c.worst], fontWeight: 600 } }, c.worst + (c.hndl ? `, ${c.hndl} HNDL` : ""))))));
+}
+
+function lastScanned(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d) ? "" : " Last scanned " + d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + ".";
+}
+
 function App() {
   const data = window.RISK;
   const [filter, setFilter] = useState(null);
+  const [service, setService] = useState(null);
   if (!data) {
     return h("div", { className: "wrap" }, h("div", { className: "card empty" },
       "No data yet. Run: python merge.py, python cbom\\make_cbom.py, python cbom\\risk.py, then reload this page."));
   }
-  const rows = data.findings.filter(f => !filter || f.status === filter);
+  const rows = data.findings.filter(f => (!filter || f.status === filter) && (!service || f.service === service));
   return h("div", { className: "wrap" },
     h("h1", null, "CryptoBOM-Guard: quantum readiness"),
-    h("p", { className: "sub" }, `${data.findings.length} cryptographic assets found across ${new Set(data.findings.map(f => f.service)).size} services`),
+    h("p", { className: "sub" }, `${data.findings.length} cryptographic assets found across ${new Set(data.findings.map(f => f.service)).size} services.` + lastScanned(data.scanned_at)),
     h("div", { className: "top" },
       h("div", { className: "card" }, h("h2", null, "Quantum readiness score"), h(Gauge, { score: data.quantum_readiness_score }),
         h("div", { className: "gauge-label" }, "Higher is better")),
@@ -113,13 +140,15 @@ function App() {
         h("button", { key: s, className: "count", style: { borderLeftColor: COLOR[s] }, "aria-pressed": filter === s,
                       onClick: () => setFilter(filter === s ? null : s) },
           h("b", null, data.counts[s] || 0), h("span", null, s))))),
+    h(ServiceSummary, { findings: data.findings, service, setService }),
     h("div", { className: "card graph" }, h("h2", null, "Who uses which algorithm"),
       data.findings.length ? h(Graph, { findings: data.findings }) : h("div", { className: "empty" }, "No findings."),
       h("div", { className: "legend" }, STATUSES.map(s =>
         h("span", { key: s }, h("i", { className: "dot", style: { background: COLOR[s] } }), s)),
         h("span", null, "Bigger circle = higher risk"))),
     h("div", { className: "card" },
-      h("h2", null, filter ? `Findings: ${filter} (click the card again to clear)` : "All findings, highest risk first"),
+      h("h2", null, (filter || service) ? `Findings: ${[service, filter].filter(Boolean).join(", ")}` : "All findings, highest risk first"),
+      (filter || service) ? h("button", { className: "clear", onClick: () => { setFilter(null); setService(null); } }, "Clear filters") : null,
       h("div", { className: "tablewrap" }, h("table", null,
         h("thead", null, h("tr", null, ["Risk", "Status", "Service", "Algorithm", "Where", "Why", "Fix this"].map(t => h("th", { key: t }, t)))),
         h("tbody", null, rows.map((f, i) => h("tr", { key: i },

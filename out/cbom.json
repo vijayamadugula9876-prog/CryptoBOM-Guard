@@ -1,15 +1,82 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:11266179-ebfc-4cca-8fba-47f7287bcea9",
+  "serialNumber": "urn:uuid:b6727ecd-fbb4-4817-8213-2bd017a278a0",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-17T11:11:57+00:00"
+    "timestamp": "2026-12-19T05:13:47+00:00",
+    "properties": [
+      {
+        "name": "cryptobom:quantum_readiness_score",
+        "value": "84"
+      }
+    ]
   },
   "components": [
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto-1",
+      "name": "AES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "128"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/mock_aes_sbox.bin:AES_SBOX_256B"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "payment-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "binary"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "medium"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "7"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Acceptable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "AES-128 is considered safe"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-2",
       "name": "RSA",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -49,12 +116,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RSA-1024 is too short, and RSA is quantum-vulnerable"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-2",
+      "bom-ref": "crypto-3",
       "name": "MD5",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -94,12 +177,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "MD5 is broken by ordinary computers"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-3",
+      "bom-ref": "crypto-4",
       "name": "SHA-1",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -139,12 +238,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "SHA-1 is broken by ordinary computers"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-4",
+      "bom-ref": "crypto-5",
       "name": "RSA",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -184,12 +299,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RSA-1024 is too short, and RSA is quantum-vulnerable"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-5",
+      "bom-ref": "crypto-6",
       "name": "AES",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -229,12 +360,149 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "7"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Acceptable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "AES-128 is considered safe"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-6",
+      "bom-ref": "crypto-7",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "example.com:443"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "example-test-site"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "certificate"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "tls"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Quantum-vulnerable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "15"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "True"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "ECDSA can be broken by a future quantum computer"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-8",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "example.com:443"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "example-test-site"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "certificate"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "tls"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Acceptable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "SHA-256 is considered safe"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-9",
       "name": "AES",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -246,7 +514,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "example-test-site:443"
+            "location": "example.com:443"
           }
         ]
       },
@@ -274,12 +542,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Acceptable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "AES-128 is considered safe"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-7",
+      "bom-ref": "crypto-10",
       "name": "ML-KEM",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -290,7 +574,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "example-test-site:443"
+            "location": "example.com:443"
           }
         ]
       },
@@ -318,12 +602,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Acceptable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "ML-KEM is considered safe"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-8",
+      "bom-ref": "crypto-11",
       "name": "MD5",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -363,12 +663,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "MD5 is broken by ordinary computers"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-9",
+      "bom-ref": "crypto-12",
       "name": "SHA-1",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -408,12 +724,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "SHA-1 is broken by ordinary computers"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-10",
+      "bom-ref": "crypto-13",
       "name": "RSA",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -453,12 +785,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RSA-1024 is too short, and RSA is quantum-vulnerable"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-11",
+      "bom-ref": "crypto-14",
       "name": "DES",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -498,12 +846,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "DES is broken by ordinary computers"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-12",
+      "bom-ref": "crypto-15",
       "name": "SHA-1",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -543,12 +907,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "SHA-1 is broken by ordinary computers"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-13",
+      "bom-ref": "crypto-16",
       "name": "DES",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -588,12 +968,28 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "DES is broken by ordinary computers"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-14",
+      "bom-ref": "crypto-17",
       "name": "RC4",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -633,6 +1029,266 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RC4 is broken by ordinary computers"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-18",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "128"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "source-scanner/results/sample_vulnerable.go:14"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "hash"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "MD5 is broken by ordinary computers"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-19",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "160"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "source-scanner/results/sample_vulnerable.go:15"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "hash"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "SHA-1 is broken by ordinary computers"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-20",
+      "name": "DES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "56"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "source-scanner/results/sample_vulnerable.go:17"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "DES is broken by ordinary computers"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-21",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "1024"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "source-scanner/results/sample_vulnerable.go:19"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "signature"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RSA-1024 is too short, and RSA is quantum-vulnerable"
         }
       ]
     }
