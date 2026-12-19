@@ -5,45 +5,46 @@ on:
   push:
     branches:
       - lakshmi-treesitter
-  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
 
 jobs:
   source-scan:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install Dependencies
-        run: python -m pip install -r requirements.txt
-
-      - name: Run Python Scanner
-        run: >
-          python source-scanner/parser.py
-          --input sample_vulnerable.py
-          --service auth-service
-          --output out/source.json
-
-      - name: Run Go Scanner
-        run: >
-          python source-scanner/go_scanner.py
-          --input source-scanner/results/sample_vulnerable.go
-          --service auth-service
-          --output out/source.json
-
-      - name: Validate CBOM
+      - name: Install dependencies
         run: |
-          python merge.py
-          rm -f out/merged.json
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-      - name: Upload Results
-        if: always()
+      - name: Run Python Tree-sitter scanner
+        run: |
+          python source-scanner/parser.py --input testrepo/sample_vulnerable.py --output out/python.json
+
+      - name: Run Java scanner
+        run: |
+          python source-scanner/java_scanner.py --input testrepo/SampleVulnerable.java --output out/java.json
+
+      - name: Run Go scanner
+        run: |
+          python source-scanner/go_scanner.py --input testrepo/sample_vulnerable.go --output out/go.json
+
+      - name: Combine scanner results
+        run: |
+          python -c "import json,pathlib; p=pathlib.Path('out'); files=['python.json','java.json','go.json']; data=[]; [data.extend(json.loads((p/f).read_text(encoding='utf-8-sig'))) for f in files]; (p/'source.json').write_text(json.dumps(data,indent=2),encoding='utf-8')"
+
+      - name: Upload scan results
         uses: actions/upload-artifact@v4
         with:
-          name: source-scanner-results
-          path: out/source.json
-          if-no-files-found: warn
+          name: source-scan-results
+          path: out/
