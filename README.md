@@ -7,7 +7,7 @@ Each scanner writes a JSON list of findings into `out/`. Scanners never call eac
 |---|---|---|
 | A | source-scanner/ | out/source.json |
 | B | binary-scanner/, testrepo/ | out/binary.json |
-| C | network/ | out/network.json |
+| C | network/ | out/tls-handshake.pcap, out/network.json, out/certificate.json |
 | D | cbom/, dashboard/ | reads out/*.json |
 
 ## Finding fields (all required)
@@ -24,3 +24,6 @@ Each scanner writes a JSON list of findings into `out/`. Scanners never call eac
 
 The files now in out/ are fake samples. Replace them with real scanner output.
 Change the format only after telling the whole team.
+
+### Part C: Network scanner
+See [network/README.md](network/README.md) for requirements and run instructions. From `network/`, `go run . -certificate host:443` probes an authorized TLS server once and writes negotiated cipher/key-exchange findings to `out/network.json` and leaf certificate key/signature findings to `out/certificate.json` (with normalized algorithm names such as `SHA-1`, `MD5`, and `SHA-256`). `go run . -list` and `go run . -interface ...` capture packets to `out/tls-handshake.pcap`. A passive TLS 1.3 capture cannot reveal encrypted certificate messages without authorized session secrets or endpoint telemetry.
