@@ -20,7 +20,8 @@ def found(w):
     for f in findings:
         file_part, _, line = f["location"].rpartition(":")
         if not line.isdigit():
-            file_part, line = f["location"], None
+            # binary findings look like "file.bin:EVP_md5" (symbol, not a line number)
+            file_part, line = (file_part or f["location"]), None
         same_file = Path(file_part).name == Path(w["file"]).name
         same_line = w["line"] is None or (line is not None and int(line) == w["line"])
         if same_file and same_line and f["algorithm"] == w["algorithm"] and f["key_size"] == w["key_size"]:
