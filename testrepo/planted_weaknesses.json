@@ -126,6 +126,75 @@
       "key_size": 1024,
       "category": "Quantum-Vulnerable Asymmetric Key",
       "expected_severity": "CRITICAL"
+    },
+    {
+      "id": "WEAK-012",
+      "service": "auth-service",
+      "layer": "source_code",
+      "file": "testrepo/sample_vulnerable.go",
+      "line": 10,
+      "algorithm": "MD5",
+      "key_size": 128,
+      "category": "Deprecated Hash",
+      "expected_severity": "HIGH"
+    },
+    {
+      "id": "WEAK-013",
+      "service": "auth-service",
+      "layer": "source_code",
+      "file": "testrepo/sample_vulnerable.go",
+      "line": 15,
+      "algorithm": "SHA-1",
+      "key_size": 160,
+      "category": "Deprecated Hash",
+      "expected_severity": "HIGH"
+    },
+    {
+      "id": "WEAK-014",
+      "service": "auth-service",
+      "layer": "source_code",
+      "file": "testrepo/sample_vulnerable.go",
+      "line": 20,
+      "algorithm": "DES",
+      "key_size": 56,
+      "category": "Broken Block Cipher",
+      "expected_severity": "CRITICAL"
+    },
+    {
+      "id": "WEAK-015",
+      "service": "auth-service",
+      "layer": "source_code",
+      "file": "testrepo/sample_vulnerable.go",
+      "line": 25,
+      "algorithm": "RSA",
+      "key_size": 1024,
+      "category": "Quantum-Vulnerable Asymmetric Key",
+      "expected_severity": "CRITICAL"
+    },
+    {
+      "id": "WEAK-016",
+      "service": "auth-service",
+      "layer": "compiled_binary",
+      "file": "testrepo/mock_cert_bundle.bin",
+      "line": null,
+      "signature_type": "RSA_OID",
+      "algorithm": "RSA",
+      "key_size": 1024,
+      "category": "Quantum-Vulnerable Asymmetric Key",
+      "expected_severity": "CRITICAL"
+    },
+    { 
+      "id": "WEAK-017",
+      "service": "payment-service",
+      "layer": "compiled_binary",
+      "file": "testrepo/mock_aes_sbox.bin",
+      "line": null,
+      "signature_type": "AES_SBOX",
+      "algorithm": "AES",
+      "key_size": 128,
+      "category": "Hardcoded Cryptographic Constant",
+      "expected_severity": "MEDIUM"
+
     }
   ]
 }
