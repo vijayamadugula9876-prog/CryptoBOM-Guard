@@ -1,10 +1,16 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:460ed587-cd3e-4169-af0f-2e9623430577",
+  "serialNumber": "urn:uuid:b6727ecd-fbb4-4817-8213-2bd017a278a0",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-19T05:05:35+00:00"
+    "timestamp": "2026-12-19T05:13:47+00:00",
+    "properties": [
+      {
+        "name": "cryptobom:quantum_readiness_score",
+        "value": "84"
+      }
+    ]
   },
   "components": [
     {
@@ -49,6 +55,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "7"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Acceptable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "AES-128 is considered safe"
         }
       ]
     },
@@ -94,6 +116,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RSA-1024 is too short, and RSA is quantum-vulnerable"
         }
       ]
     },
@@ -139,6 +177,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "MD5 is broken by ordinary computers"
         }
       ]
     },
@@ -184,6 +238,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "SHA-1 is broken by ordinary computers"
         }
       ]
     },
@@ -229,6 +299,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RSA-1024 is too short, and RSA is quantum-vulnerable"
         }
       ]
     },
@@ -274,6 +360,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "7"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Acceptable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "AES-128 is considered safe"
         }
       ]
     },
@@ -319,6 +421,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Quantum-vulnerable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "15"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "True"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "ECDSA can be broken by a future quantum computer"
         }
       ]
     },
@@ -363,6 +481,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Acceptable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "SHA-256 is considered safe"
         }
       ]
     },
@@ -408,6 +542,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Acceptable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "AES-128 is considered safe"
         }
       ]
     },
@@ -452,6 +602,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Acceptable"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "0"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "ML-KEM is considered safe"
         }
       ]
     },
@@ -497,6 +663,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "MD5 is broken by ordinary computers"
         }
       ]
     },
@@ -542,6 +724,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "SHA-1 is broken by ordinary computers"
         }
       ]
     },
@@ -587,6 +785,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RSA-1024 is too short, and RSA is quantum-vulnerable"
         }
       ]
     },
@@ -632,6 +846,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "DES is broken by ordinary computers"
         }
       ]
     },
@@ -677,6 +907,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "SHA-1 is broken by ordinary computers"
         }
       ]
     },
@@ -722,6 +968,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "DES is broken by ordinary computers"
         }
       ]
     },
@@ -767,6 +1029,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RC4 is broken by ordinary computers"
         }
       ]
     },
@@ -812,6 +1090,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "MD5 is broken by ordinary computers"
         }
       ]
     },
@@ -857,6 +1151,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "SHA-1 is broken by ordinary computers"
         }
       ]
     },
@@ -902,6 +1212,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "DES is broken by ordinary computers"
         }
       ]
     },
@@ -947,6 +1273,22 @@
         {
           "name": "cryptobom:data_retention_years",
           "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RSA-1024 is too short, and RSA is quantum-vulnerable"
         }
       ]
     }

@@ -1,4 +1,5 @@
 import json, os
+from datetime import datetime
 
 # What is wrong with each algorithm?
 BROKEN = {"MD5", "SHA-1", "DES", "3DES", "RC4"}
@@ -7,6 +8,7 @@ SAFE = {"SHA-256", "SHA-384", "SHA-512", "ML-KEM", "ML-DSA"}
 
 POINTS = {"Broken now": 3, "Quantum-vulnerable": 2, "Needs review": 1, "Acceptable": 0}
 HNDL_USES = {"key_exchange", "encryption", "certificate"}
+MAX_RAW = 27  # 3 points x tier weight 3 x retention weight 3
 
 
 def classify(f):
@@ -38,22 +40,56 @@ def tier_weight(tier):
 
 
 results = []
-for f in json.load(open("out/merged.json")):
+for n, f in enumerate(json.load(open("out/merged.json")), 1):
     status, why = classify(f)
     hndl = status in ("Quantum-vulnerable", "Broken now") and \
         f["algorithm"].upper() in QUANTUM and f["usage"] in HNDL_USES
-    raw = POINTS[status] * tier_weight(f["asset_tier"]) * retention_weight(f["data_retention_years"])
-    results.append({**f, "status": status, "reason": why,
+    pts = POINTS[status]
+    tw = tier_weight(f["asset_tier"])
+    rw = retention_weight(f["data_retention_years"])
+    raw = pts * tw * rw
+    score = round(raw * 100 / MAX_RAW)
+    years = f["data_retention_years"]
+    formula = (f"{pts} points ({status}) x {tw} (tier {f['asset_tier']}) x {rw} "
+               f"(data kept {years} year{'s' if years != 1 else ''}) = {raw} of {MAX_RAW}, so the score is {score}")
+    results.append({**f, "ref": f"crypto-{n}", "status": status, "reason": why,
                     "harvest_now_decrypt_later": hndl,
-                    "risk_score": round(raw * 100 / 27)})
+                    "points": pts, "tier_weight": tw, "retention_weight": rw,
+                    "score_formula": formula, "risk_score": score})
 
-results.sort(key=lambda r: -r["risk_score"])
+# Highest risk first. On a tie, Harvest Now Decrypt Later findings come first.
+results.sort(key=lambda r: (-r["risk_score"], not r["harvest_now_decrypt_later"], r["service"], r["location"]))
 readiness = round(100 - sum(r["risk_score"] for r in results) / len(results)) if results else 100
 counts = {s: sum(r["status"] == s for r in results) for s in POINTS}
+summary = {"scanned_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+           "quantum_readiness_score": readiness, "counts": counts, "findings": results}
 
 os.makedirs("report", exist_ok=True)
-json.dump({"quantum_readiness_score": readiness, "counts": counts, "findings": results},
-          open("report/risk.json", "w"), indent=2)
+json.dump(summary, open("report/risk.json", "w"), indent=2)
+# The dashboard reads this file, so it also works when opened by double-clicking.
+open("report/risk.js", "w").write("window.RISK = " + json.dumps(summary, indent=2) + ";\n")
+
+# Write the labels into the CBOM too, so the CBOM carries the risk.
+if os.path.exists("out/cbom.json"):
+    cbom = json.load(open("out/cbom.json"))
+    by_ref = {r["ref"]: r for r in results}
+    for c in cbom.get("components", []):
+        r = by_ref.get(c.get("bom-ref"))
+        if not r:
+            continue
+        props = [p for p in c.get("properties", []) if not p["name"].startswith("cryptobom:risk")]
+        props += [
+            {"name": "cryptobom:risk_status", "value": r["status"]},
+            {"name": "cryptobom:risk_score", "value": str(r["risk_score"])},
+            {"name": "cryptobom:risk_hndl", "value": str(r["harvest_now_decrypt_later"])},
+            {"name": "cryptobom:risk_reason", "value": r["reason"]},
+        ]
+        c["properties"] = props
+    meta = cbom.setdefault("metadata", {})
+    mprops = [p for p in meta.get("properties", []) if p["name"] != "cryptobom:quantum_readiness_score"]
+    mprops.append({"name": "cryptobom:quantum_readiness_score", "value": str(readiness)})
+    meta["properties"] = mprops
+    json.dump(cbom, open("out/cbom.json", "w"), indent=2)
 
 print(f"Quantum readiness score: {readiness}/100")
 for r in results:

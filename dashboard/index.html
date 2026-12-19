@@ -41,6 +41,14 @@
   .score { font-variant-numeric:tabular-nums; font-weight:700; }
   .tablewrap { overflow-x:auto; }
   .empty { padding:24px; color:var(--muted); text-align:center; }
+  .svc-card { margin-bottom:16px; }
+  .svc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .svc { display:flex; flex-direction:column; gap:2px; cursor:pointer; text-align:left; font:inherit; color:inherit; background:var(--card);
+         border:1px solid var(--line); border-left-width:6px; border-radius:10px; padding:10px 12px; }
+  .svc span { color:var(--muted); font-size:13px; }
+  .svc[aria-pressed="true"] { outline:2px solid var(--accent); }
+  .clear { font:inherit; font-size:13px; color:var(--accent); background:none; border:1px solid var(--line); border-radius:6px;
+           padding:3px 10px; margin:0 0 10px; cursor:pointer; }
   @media (max-width:700px) { .top { grid-template-columns:1fr; } }
 </style>
 </head>
