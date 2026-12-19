@@ -52,5 +52,23 @@
     "source": "binary",
     "location": "testrepo/mock_payment_service.bin:AES_128_ECB",
     "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "RSA",
+    "key_size": 1024,
+    "usage": "signature",
+    "source": "binary",
+    "location": "testrepo/mock_container_image.tar: layer1/layer.tar: app/mock_cert_bundle.bin:OID_2A864886F70D010101",
+    "confidence": "high"
+  },
+  {
+    "service": "payment-service",
+    "algorithm": "AES",
+    "key_size": 128,
+    "usage": "encryption",
+    "source": "binary",
+    "location": "testrepo/mock_container_image.tar: layer2/layer.tar: app/mock_aes_sbox.bin:AES_SBOX_256B",
+    "confidence": "medium"
   }
 ]

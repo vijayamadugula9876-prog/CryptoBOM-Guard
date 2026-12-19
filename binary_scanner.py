@@ -27,6 +27,20 @@ SIGNATURES = [
     (b"\x2a\x86\x48\x86\xf7\x0d\x01\x01\x01", "RSA", 1024, "signature", "OID_2A864886F70D010101", "high"),
     (AES_SBOX, "AES", 128, "encryption", "AES_SBOX_256B", "medium"),
 ]
+import io
+import tarfile
+def scan_bytes(data, service, location_prefix, findings):
+    for sig, algo, key_size, usage, label, conf in SIGNATURES: 
+        if sig in data:
+            findings.append({
+                "service": service,
+                "algorithm": algo,
+                "key_size": key_size,
+                "usage": usage,
+                "source": "binary",
+                "location": f"{location_prefix}:{label}",
+                "confidence": conf,
+         })
 findings = []
 for filename in sorted(os.listdir("testrepo")):
     if not filename.endswith(".bin"):
@@ -34,19 +48,30 @@ for filename in sorted(os.listdir("testrepo")):
     filepath = f"testrepo/{filename}"
     service = "payment-service" if ("payment" in filename or "aes" in filename) else "auth-service"
     with open(filepath, "rb") as f:
-        data = f.read()
-        for sig, algo, key_size, usage, label, conf in SIGNATURES:
-            if sig in data:
-                findings.append({
-                    "service": service,
-                    "algorithm": algo,
-                    "key_size": key_size,
-                    "usage": usage,
-                    "source": "binary",
-                    "location": f"{filepath}:{label}",
-                    "confidence": conf,
-                })
+        scan_bytes(f.read(), service, filepath, findings)
+for filename in sorted(os.listdir("testrepo")):
+    if not filename.endswith(".tar"):
+        continue 
+    tar_path = f"testrepo/{filename}"
+    with tarfile.open(tar_path, "r") as outer_tar:
+        for member in sorted(outer_tar.getmembers(), key=lambda m: m.name):
+           if not (member.isfile() and member.name.endswith(".tar")):
+               continue
+           layer_name = member.name
+           layer_file = outer_tar.extractfile(member)
+           if layer_file is None:
+               continue
+           with tarfile.open(fileobj=io.BytesIO(layer_file.read()), mode="r") as layer_tar:
+               for inner in sorted(layer_tar.getmembers(), key=lambda m: m.name):
+                   if not inner.isfile():
+                        continue
+                   f_obj = layer_tar.extractfile(inner)
+                   if f_obj is None:
+                       continue
+                   service = "payment-service" if ("payment" in inner.name or "aes" in inner.name) else "auth-service"
+                   scan_bytes(f_obj.read(), service, f"{tar_path}: {layer_name}: {inner.name}", findings)
+
 os.makedirs("out", exist_ok=True)
 with open("out/binary.json", "w", encoding="utf-8") as out:
     json.dump(findings, out, indent=2)
-print(f"Wrote {len(findings)} findings to out/binary.json")   
+print(f"Wrote {len(findings)} findings to out/binary.json")
