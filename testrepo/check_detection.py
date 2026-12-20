@@ -8,12 +8,12 @@ import json
 import sys
 from pathlib import Path
 
-planted = json.load(open("testrepo/planted_weaknesses.json"))["planted_weaknesses"]
+planted = json.load(open("testrepo/planted_weaknesses.json", encoding="utf-8-sig"))["planted_weaknesses"]
 findings = []
 for name in ("source", "binary", "network"):
     path = Path(f"out/{name}.json")
     if path.exists():
-        findings += json.load(open(path))
+        findings += json.load(open(path, encoding="utf-8-sig"))
 
 
 def found(w):
