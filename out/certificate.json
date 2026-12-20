@@ -1,11 +1,11 @@
 [
   {
     "service": "example-test-site",
-    "algorithm": "ECDSA",
-    "key_size": 256,
+    "algorithm": "RSA",
+    "key_size": 1024,
     "usage": "certificate",
     "source": "tls",
-    "location": "example.com:443",
+    "location": "localhost:8443",
     "confidence": "high"
   },
   {
@@ -14,7 +14,7 @@
     "key_size": null,
     "usage": "certificate",
     "source": "tls",
-    "location": "example.com:443",
+    "location": "localhost:8443",
     "confidence": "high"
   }
 ]

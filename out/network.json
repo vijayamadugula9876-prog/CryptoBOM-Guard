@@ -5,7 +5,7 @@
     "key_size": 128,
     "usage": "encryption",
     "source": "tls",
-    "location": "example.com:443",
+    "location": "localhost:8443",
     "confidence": "high"
   },
   {
@@ -14,7 +14,7 @@
     "key_size": null,
     "usage": "key_exchange",
     "source": "tls",
-    "location": "example.com:443",
+    "location": "localhost:8443",
     "confidence": "high"
   }
 ]
