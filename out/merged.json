@@ -89,11 +89,11 @@
   },
   {
     "service": "example-test-site",
-    "algorithm": "ECDSA",
-    "key_size": 256,
+    "algorithm": "RSA",
+    "key_size": 1024,
     "usage": "certificate",
     "source": "tls",
-    "location": "example.com:443",
+    "location": "localhost:8443",
     "confidence": "high",
     "asset_tier": 1,
     "data_retention_years": 0
@@ -104,7 +104,7 @@
     "key_size": null,
     "usage": "certificate",
     "source": "tls",
-    "location": "example.com:443",
+    "location": "localhost:8443",
     "confidence": "high",
     "asset_tier": 1,
     "data_retention_years": 0
@@ -115,7 +115,7 @@
     "key_size": 128,
     "usage": "encryption",
     "source": "tls",
-    "location": "example.com:443",
+    "location": "localhost:8443",
     "confidence": "high",
     "asset_tier": 1,
     "data_retention_years": 0
@@ -126,7 +126,7 @@
     "key_size": null,
     "usage": "key_exchange",
     "source": "tls",
-    "location": "example.com:443",
+    "location": "localhost:8443",
     "confidence": "high",
     "asset_tier": 1,
     "data_retention_years": 0
