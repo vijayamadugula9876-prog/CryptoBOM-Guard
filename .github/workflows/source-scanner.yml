@@ -43,8 +43,14 @@ jobs:
         run: |
           python -c "import json,pathlib; p=pathlib.Path('out'); files=['python.json','java.json','go.json']; data=[]; [data.extend(json.loads((p/f).read_text(encoding='utf-8-sig'))) for f in files]; (p/'source.json').write_text(json.dumps(data,indent=2),encoding='utf-8')"
 
+      - name: Enforce cryptographic CI gate
+        run: |
+          python source-scanner/ci_gate.py
+
       - name: Upload scan results
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: source-scan-results
           path: out/
+          if-no-files-found: warn
