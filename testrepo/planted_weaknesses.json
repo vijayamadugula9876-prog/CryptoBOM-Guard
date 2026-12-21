@@ -218,6 +218,17 @@
       "key_size": 128,
       "category": "Hardcoded Cryptographic Constant",
       "expected_severity": "MEDIUM"
+    },
+    {
+      "id": "WEAK-020",
+      "service": "example-test-site",
+      "layer": "tls",
+      "file": "localhost:8443",
+      "line": null,
+      "algorithm": "RSA",
+      "key_size": 1024,
+      "category": "Weak Certificate Key",
+      "expected_severity": "HIGH"
     }
   ]
 }
