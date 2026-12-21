@@ -1,0 +1,10 @@
+# TEST USE ONLY: weak RSA 1024 nginx TLS server with OpenSSL 3.5+ (X25519MLKEM768).
+services:
+  nginx-weak-tls:
+    build: .
+    container_name: cryptobom-nginx-weak-tls
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - ./certs:/etc/nginx/certs
+    restart: "no"

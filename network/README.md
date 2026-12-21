@@ -47,6 +47,14 @@ To select another contracted service or output locations:
 go run . -certificate example-test-site:443 -service example-test-site -network-output ../out/network.json -certificate-output ../out/certificate.json -timeout 10s
 ```
 
+To probe a local/self-signed test server (for example the weak RSA 1024 nginx container in `../test-nginx/`) without disabling TLS certificate verification, pass `-ca-file`:
+
+```powershell
+go run . -certificate localhost:8443 -ca-file ../test-nginx/certs/cert.pem -service example-test-site
+```
+
+`-ca-file` adds the PEM certificate(s) to the trusted root pool while keeping `InsecureSkipVerify` off (chain and hostname checks remain enforced).
+
 A single TLS handshake writes both files without overwriting each other:
 - `../out/network.json`: negotiated encryption cipher (e.g. `AES` with bit size) and key exchange algorithm (e.g. `ML-KEM`, `ECDH`, or `RSA`).
 - `../out/certificate.json`: leaf certificate public key algorithm and bit size, and the normalized signature algorithm (`MD5`, `SHA-1`, `SHA-256`, `SHA-384`, `SHA-512`, `Ed25519`, with null key size).
