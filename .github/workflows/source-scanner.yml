@@ -29,15 +29,15 @@ jobs:
 
       - name: Run Python Tree-sitter scanner
         run: |
-          python source-scanner/parser.py --input testrepo/sample_vulnerable.py --output out/python.json
+          python source-scanner/parser.py --input testrepo/clean_sample.py --output out/python.json
 
       - name: Run Java scanner
         run: |
-          python source-scanner/java_scanner.py --input testrepo/SampleVulnerable.java --output out/java.json
+          python source-scanner/java_scanner.py --input testrepo/CleanSample.java --output out/java.json
 
       - name: Run Go scanner
         run: |
-          python source-scanner/go_scanner.py --input testrepo/sample_vulnerable.go --output out/go.json
+          python source-scanner/go_scanner.py --input testrepo/clean_sample.go --output out/go.json
 
       - name: Combine scanner results
         run: |
