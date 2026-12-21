@@ -10,14 +10,18 @@ ALLOWED = {
 services = json.load(open("contract/services.json"))
 merged, errors = {}, []
 
+SCANNER_FILES = {"out/source.json", "out/binary.json", "out/network.json", "out/certificate.json"}
 RANK = {"low": 0, "medium": 1, "high": 2}
 per_file, dupes = {}, 0
 
 for path in sorted(p.replace("\\", "/") for p in glob.glob("out/*.json")):
     if path.endswith(("merged.json", "cbom.json")):
         continue
+    if path not in SCANNER_FILES:
+        print(f"  ignoring {path}: not a scanner output file (keep test files out of out/)")
+        continue
     try:
-        items = json.load(open(path))
+        items = json.load(open(path, encoding="utf-8-sig"))
     except json.JSONDecodeError as e:
         errors.append(f"{path}: not valid JSON ({e}). Ask the owner to rerun their scanner.")
         continue

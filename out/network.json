@@ -1,0 +1,20 @@
+[
+  {
+    "service": "example-test-site",
+    "algorithm": "AES",
+    "key_size": 128,
+    "usage": "encryption",
+    "source": "tls",
+    "location": "localhost:8443",
+    "confidence": "high"
+  },
+  {
+    "service": "example-test-site",
+    "algorithm": "ML-KEM",
+    "key_size": null,
+    "usage": "key_exchange",
+    "source": "tls",
+    "location": "localhost:8443",
+    "confidence": "high"
+  }
+]

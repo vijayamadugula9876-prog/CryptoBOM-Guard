@@ -28,6 +28,7 @@ func main() {
 	service := flag.String("service", "example-test-site", "service name from ../contract/services.json")
 	certOutput := flag.String("certificate-output", "../out/certificate.json", "certificate findings JSON output path")
 	netOutput := flag.String("network-output", "../out/network.json", "network findings JSON output path")
+	caFile := flag.String("ca-file", "", "optional PEM CA certificate file to trust (certificate verification stays enabled)")
 	tlsTimeout := flag.Duration("timeout", 10*time.Second, "TLS connection timeout")
 	device := flag.String("interface", "", "capture interface name (required; list interfaces with -list)")
 	filter := flag.String("filter", "tcp port 443", "libpcap/BPF filter")
@@ -40,7 +41,7 @@ func main() {
 		if *tlsTimeout <= 0 {
 			log.Fatal("-timeout must be positive")
 		}
-		if err := probeTLS(*certificateTarget, *service, *netOutput, *certOutput, *tlsTimeout); err != nil {
+		if err := probeTLS(*certificateTarget, *service, *netOutput, *certOutput, *caFile, *tlsTimeout); err != nil {
 			log.Fatal(err)
 		}
 		return
@@ -126,8 +127,34 @@ type finding struct {
 	Confidence string `json:"confidence"`
 }
 
-func probeTLS(target, service, netOutput, certOutput string, timeout time.Duration) error {
-	conn, err := tls.DialWithDialer(&net.Dialer{Timeout: timeout}, "tcp", target, &tls.Config{MinVersion: tls.VersionTLS10})
+func buildTLSConfig(caFile string) (*tls.Config, error) {
+	cfg := &tls.Config{
+		MinVersion: tls.VersionTLS10,
+	}
+	if caFile == "" {
+		return cfg, nil
+	}
+	pemData, err := os.ReadFile(caFile)
+	if err != nil {
+		return nil, fmt.Errorf("read CA file %q: %w", caFile, err)
+	}
+	pool, err := x509.SystemCertPool()
+	if err != nil || pool == nil {
+		pool = x509.NewCertPool()
+	}
+	if !pool.AppendCertsFromPEM(pemData) {
+		return nil, fmt.Errorf("no valid PEM certificates found in CA file %q", caFile)
+	}
+	cfg.RootCAs = pool
+	return cfg, nil
+}
+
+func probeTLS(target, service, netOutput, certOutput, caFile string, timeout time.Duration) error {
+	tlsConfig, err := buildTLSConfig(caFile)
+	if err != nil {
+		return err
+	}
+	conn, err := tls.DialWithDialer(&net.Dialer{Timeout: timeout}, "tcp", target, tlsConfig)
 	if err != nil {
 		return fmt.Errorf("TLS connection to %s: %w", target, err)
 	}

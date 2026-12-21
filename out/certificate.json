@@ -1,0 +1,20 @@
+[
+  {
+    "service": "example-test-site",
+    "algorithm": "RSA",
+    "key_size": 1024,
+    "usage": "certificate",
+    "source": "tls",
+    "location": "localhost:8443",
+    "confidence": "high"
+  },
+  {
+    "service": "example-test-site",
+    "algorithm": "SHA-256",
+    "key_size": null,
+    "usage": "certificate",
+    "source": "tls",
+    "location": "localhost:8443",
+    "confidence": "high"
+  }
+]
