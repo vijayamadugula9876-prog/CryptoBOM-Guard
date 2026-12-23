@@ -1,5 +1,5 @@
 window.RISK = {
-  "scanned_at": "2026-12-21T07:30:57+05:30",
+  "scanned_at": "2026-12-23T21:32:14+05:30",
   "quantum_readiness_score": 84,
   "counts": {
     "Broken now": 17,
