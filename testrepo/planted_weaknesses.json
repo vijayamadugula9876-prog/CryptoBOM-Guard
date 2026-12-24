@@ -229,6 +229,61 @@
       "key_size": 1024,
       "category": "Weak Certificate Key",
       "expected_severity": "HIGH"
+    },
+    {
+      "id": "WEAK-021",
+      "service": "auth-service",
+      "layer": "code",
+      "file": "testrepo/new_weak_cases.py",
+      "line": 5,
+      "algorithm": "AES-ECB",
+      "key_size": 128,
+      "category": "Insecure Block Cipher Mode",
+      "expected_severity": "HIGH"
+    },
+    {
+      "id": "WEAK-022",
+      "service": "auth-service",
+      "layer": "code",
+      "file": "testrepo/new_weak_cases.py",
+      "line": 6,
+      "algorithm": "3DES",
+      "key_size": 168,
+      "category": "Deprecated Symmetric Cipher",
+      "expected_severity": "HIGH"
+    },
+    {
+      "id": "WEAK-023",
+      "service": "auth-service",
+      "layer": "code",
+      "file": "testrepo/new_weak_cases.py",
+      "line": 7,
+      "algorithm": "RSA",
+      "key_size": 512,
+      "category": "Quantumn-Vulnerable Asymmetric Key",
+      "expected_severity": "CRITICAL"
+    },
+    {
+      "id": "WEAK-024",
+      "service": "auth-service",
+      "layer": "code",
+      "file": "testrepo/new_weak_cases.go",
+      "line": 9,
+      "algorithm": "3DES",
+      "key_size": 168,
+      "category": "Deprecated Symmetric Cipher",
+      "expected_severity": "HIGH"
+    },
+    {
+      "id": "WEAK-025",
+      "service": "auth-service",
+      "layer": "code",
+      "file": "testrepo/new_weak_cases.go",
+      "line": 10,
+      "algorithm": "RC4",
+      "key_size": 128,
+      "category": "Broken Stream Cipher",
+      "expected_severity": "HIGH"
     }
   ]
-}
+} 
