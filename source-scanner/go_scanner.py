@@ -1,4 +1,3 @@
-
 import argparse
 import json
 import re
@@ -87,6 +86,16 @@ def detect_findings(source, root, service, input_path):
         elif function_text == "des.NewCipher":
             algorithm = "DES"
             key_size = 56
+            usage = "encryption"
+
+        elif function_text == "des.NewTripleDESCipher":
+            algorithm = "3DES"
+            key_size = 168
+            usage = "encryption"
+
+        elif function_text == "rc4.NewCipher":
+            algorithm = "RC4"
+            key_size = 128
             usage = "encryption"
 
         elif function_text == "rsa.GenerateKey":
