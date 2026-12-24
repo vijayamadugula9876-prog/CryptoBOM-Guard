@@ -237,7 +237,7 @@
       "file": "testrepo/new_weak_cases.py",
       "line": 5,
       "algorithm": "AES-ECB",
-      "key_size": 128,
+      "key_size": null,
       "category": "Insecure Block Cipher Mode",
       "expected_severity": "HIGH"
     },
@@ -286,4 +286,4 @@
       "expected_severity": "HIGH"
     }
   ]
-} 
+}
