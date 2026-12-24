@@ -14,8 +14,45 @@ def walk(node):
         yield from walk(child)
 
 
+def get_variables(source):
+    text = source.decode("utf-8")
+    variables = {}
+
+    patterns = [
+        r'\b(?:const|var)\s+(\w+)(?:\s+\w+)?\s*=\s*(\d+|\w+)',
+        r'(?m)^\s*(\w+)\s*:=\s*(\d+|\w+)',
+        r'(?m)^\s*(\w+)\s*=\s*(\d+|\w+)'
+    ]
+
+    assignments = []
+
+    for pattern in patterns:
+        assignments.extend(re.findall(pattern, text))
+
+    for _ in range(10):
+        changed = False
+
+        for name, value in assignments:
+            if value.isdigit():
+                number = int(value)
+            elif value in variables:
+                number = variables[value]
+            else:
+                continue
+
+            if variables.get(name) != number:
+                variables[name] = number
+                changed = True
+
+        if not changed:
+            break
+
+    return variables
+
+
 def detect_findings(source, root, service, input_path):
     findings = []
+    variables = get_variables(source)
 
     for node in walk(root):
         if node.type != "call_expression":
@@ -37,6 +74,7 @@ def detect_findings(source, root, service, input_path):
         algorithm = None
         key_size = None
         usage = "hash"
+        confidence = "high"
 
         if function_text == "md5.Sum":
             algorithm = "MD5"
@@ -52,15 +90,24 @@ def detect_findings(source, root, service, input_path):
             usage = "encryption"
 
         elif function_text == "rsa.GenerateKey":
+            algorithm = "RSA"
+            usage = "signature"
+
             match = re.search(
-                r"rsa\.GenerateKey\s*\(\s*[^,]+,\s*(\d+)",
+                r"rsa\.GenerateKey\s*\(\s*[^,]+,\s*(\d+|\w+)",
                 call_text
             )
 
             if match:
-                algorithm = "RSA"
-                key_size = int(match.group(1))
-                usage = "signature"
+                value = match.group(1)
+
+                if value.isdigit():
+                    key_size = int(value)
+                else:
+                    key_size = variables.get(value)
+
+            if key_size is None:
+                confidence = "low"
 
         if algorithm:
             findings.append({
@@ -73,7 +120,7 @@ def detect_findings(source, root, service, input_path):
                     f"{input_path.as_posix()}:"
                     f"{node.start_point.row + 1}"
                 ),
-                "confidence": "high"
+                "confidence": confidence
             })
 
     return findings
@@ -84,7 +131,7 @@ def main():
 
     arg_parser.add_argument(
         "--input",
-        default="source-scanner/results/sample_vulnerable.go"
+        default="testrepo/sample_vulnerable.go"
     )
 
     arg_parser.add_argument(
@@ -128,7 +175,6 @@ def main():
     else:
         existing = []
 
-    # Remove previous Go findings to avoid duplicates
     existing = [
         item for item in existing
         if ".go:" not in item.get("location", "")

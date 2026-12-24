@@ -1,5 +1,6 @@
 
 import argparse
+import ast
 import json
 import re
 from pathlib import Path
@@ -18,16 +19,87 @@ def get_text(source, node):
     return source[node.start_byte:node.end_byte].decode("utf-8")
 
 
+def get_variables(source):
+    tree = ast.parse(source.decode("utf-8"))
+    variables = {}
+
+    for _ in range(10):
+        changed = False
+
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                targets = (
+                    node.targets if isinstance(node, ast.Assign)
+                    else [node.target]
+                )
+
+                value = node.value
+
+                if isinstance(value, ast.Constant) and type(value.value) is int:
+                    number = value.value
+                elif isinstance(value, ast.Name) and value.id in variables:
+                    number = variables[value.id]
+                else:
+                    continue
+
+                for target in targets:
+                    if isinstance(target, ast.Name):
+                        if variables.get(target.id) != number:
+                            variables[target.id] = number
+                            changed = True
+
+        if not changed:
+            break
+
+    return variables
+
+
+def get_rsa_size(call_text, variables):
+    try:
+        call = ast.parse(call_text, mode="eval").body
+    except SyntaxError:
+        return None
+
+    if not isinstance(call, ast.Call):
+        return None
+
+    for keyword in call.keywords:
+        if keyword.arg in ("bits", "keysize", "key_size"):
+            value = keyword.value
+
+            if isinstance(value, ast.Constant) and type(value.value) is int:
+                return value.value
+
+            if isinstance(value, ast.Name):
+                return variables.get(value.id)
+
+            return None
+
+    if call.args:
+        value = call.args[0]
+
+        if isinstance(value, ast.Constant) and type(value.value) is int:
+            return value.value
+
+        if isinstance(value, ast.Name):
+            return variables.get(value.id)
+
+    return None
+
+
 def detect_findings(source, root, service, input_path):
     findings = []
 
-    # Detect whether md5 was imported directly from hashlib.
+    source_text = source.decode("utf-8")
+
     direct_md5_import = bool(
         re.search(
             r"from\s+hashlib\s+import\s+[^#\n]*\bmd5\b",
-            source.decode("utf-8")
+            source_text
         )
     )
+
+    variables = get_variables(source)
 
     for node in walk(root):
         if node.type != "call":
@@ -44,8 +116,8 @@ def detect_findings(source, root, service, input_path):
         algorithm = None
         key_size = None
         usage = "hash"
+        confidence = "high"
 
-        # MD5 detection
         if function_text in ("hashlib.md5", "h.md5"):
             algorithm = "MD5"
             key_size = 128
@@ -54,12 +126,10 @@ def detect_findings(source, root, service, input_path):
             algorithm = "MD5"
             key_size = 128
 
-        # SHA-1 detection
         elif function_text in ("hashlib.sha1", "sha1"):
             algorithm = "SHA-1"
             key_size = 160
 
-        # hashlib.new("md5") detection
         elif function_text == "hashlib.new":
             if re.search(r"""['"]md5['"]""", call_text, re.I):
                 algorithm = "MD5"
@@ -69,26 +139,15 @@ def detect_findings(source, root, service, input_path):
                 algorithm = "SHA-1"
                 key_size = 160
 
-        # RSA weak key detection
         elif function_text in ("RSA.generate", "rsa.generate"):
             algorithm = "RSA"
             usage = "signature"
 
-            match = re.search(
-                r"\bbits\s*=\s*(\d+)",
-                call_text
-            )
+            key_size = get_rsa_size(call_text, variables)
 
-            if not match:
-                match = re.search(
-                    r"generate\(\s*(\d+)",
-                    call_text
-                )
+            if key_size is None:
+                confidence = "low"
 
-            if match:
-                key_size = int(match.group(1))
-
-        # DES detection
         elif function_text == "DES.new":
             algorithm = "DES"
             key_size = 56
@@ -105,7 +164,7 @@ def detect_findings(source, root, service, input_path):
                     f"{input_path.as_posix()}:"
                     f"{node.start_point.row + 1}"
                 ),
-                "confidence": "high"
+                "confidence": confidence
             })
 
     return findings

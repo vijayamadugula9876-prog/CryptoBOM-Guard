@@ -1,0 +1,38 @@
+[
+  {
+    "service": "auth-service",
+    "algorithm": "RSA",
+    "key_size": 2048,
+    "usage": "signature",
+    "source": "code",
+    "location": "testrepo/key_sizes.py:6",
+    "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "RSA",
+    "key_size": 3072,
+    "usage": "signature",
+    "source": "code",
+    "location": "testrepo/key_sizes.py:7",
+    "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "RSA",
+    "key_size": 1024,
+    "usage": "signature",
+    "source": "code",
+    "location": "testrepo/key_sizes.py:8",
+    "confidence": "high"
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "RSA",
+    "key_size": 4096,
+    "usage": "signature",
+    "source": "code",
+    "location": "testrepo/key_sizes.py:9",
+    "confidence": "high"
+  }
+]
