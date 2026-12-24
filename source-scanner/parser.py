@@ -19,7 +19,7 @@ def get_text(source, node):
 
 
 def get_variables(source):
-    tree = ast.parse(source.decode("utf-8"))
+    tree = ast.parse(source.decode("utf-8-sig"))
     variables = {}
 
     for _ in range(10):
@@ -87,7 +87,7 @@ def get_rsa_size(call_text, variables):
 
 def detect_findings(source, root, service, input_path):
     findings = []
-    source_text = source.decode("utf-8")
+    source_text = source.decode("utf-8-sig")
 
     direct_md5_import = bool(
         re.search(
