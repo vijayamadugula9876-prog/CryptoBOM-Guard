@@ -1,0 +1,11 @@
+[
+  {
+    "service": "auth-service",
+    "algorithm": "RSA",
+    "key_size": null,
+    "usage": "signature",
+    "source": "code",
+    "location": "testrepo/unknown_key_size.py:3",
+    "confidence": "low"
+  }
+]
