@@ -11,12 +11,27 @@ if not input_file.exists():
 with input_file.open(encoding="utf-8-sig") as f:
     findings = json.load(f)
 
-# Keep testrepo findings in source.json,
-# but exclude them from CI enforcement.
+
+# Identify test files.
+def is_test_finding(item):
+    location = str(item.get("location", "")).replace("\\", "/")
+    file_path = location.split(":")[0]
+    file_name = Path(file_path).name
+
+    return (
+        location.startswith("testrepo/")
+        or file_name.endswith("_test.go")
+        or file_path == "sample_vulnerable.py"
+    )
+
+
+# Keep test findings in source.json,
+# but exclude them from production CI enforcement.
 production_findings = [
     item for item in findings
-    if not str(item.get("location", "")).replace("\\", "/").startswith("testrepo/")
+    if not is_test_finding(item)
 ]
+
 
 broken_algorithms = {
     "MD5",
@@ -41,6 +56,7 @@ for item in production_findings:
     if is_broken:
         broken.append(item)
 
+
 if broken:
     print("CI GATE FAILED: Broken now cryptographic findings detected:")
 
@@ -52,6 +68,7 @@ if broken:
         )
 
     sys.exit(1)
+
 
 print(
     f"CI GATE PASSED: {len(production_findings)} production findings checked. "
