@@ -251,5 +251,60 @@
     "confidence": "high",
     "asset_tier": 1,
     "data_retention_years": 1
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "AES-ECB",
+    "key_size": null,
+    "usage": "encryption",
+    "source": "code",
+    "location": "testrepo/new_weak_cases.py:5",
+    "confidence": "medium",
+    "asset_tier": 1,
+    "data_retention_years": 1
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "3DES",
+    "key_size": 168,
+    "usage": "encryption",
+    "source": "code",
+    "location": "testrepo/new_weak_cases.py:6",
+    "confidence": "high",
+    "asset_tier": 1,
+    "data_retention_years": 1
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "RSA",
+    "key_size": 512,
+    "usage": "signature",
+    "source": "code",
+    "location": "testrepo/new_weak_cases.py:7",
+    "confidence": "high",
+    "asset_tier": 1,
+    "data_retention_years": 1
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "3DES",
+    "key_size": 168,
+    "usage": "encryption",
+    "source": "code",
+    "location": "testrepo/new_weak_cases.go:9",
+    "confidence": "high",
+    "asset_tier": 1,
+    "data_retention_years": 1
+  },
+  {
+    "service": "auth-service",
+    "algorithm": "RC4",
+    "key_size": 128,
+    "usage": "encryption",
+    "source": "code",
+    "location": "testrepo/new_weak_cases.go:10",
+    "confidence": "high",
+    "asset_tier": 1,
+    "data_retention_years": 1
   }
 ]

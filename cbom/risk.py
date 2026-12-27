@@ -20,6 +20,8 @@ def classify(f):
         return "Broken now", f"RSA-{size} is too short, and RSA is quantum-vulnerable"
     if algo in QUANTUM:
         return "Quantum-vulnerable", f"{algo} can be broken by a future quantum computer"
+    if algo == "AES-ECB":
+        return "Needs review", "AES-ECB shows patterns in the data; use GCM mode instead"
     if algo == "AES":
         if size is None:
             return "Needs review", "AES key size unknown (AES-256 is safe)"

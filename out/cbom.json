@@ -1,14 +1,14 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:15202ec4-5b4e-4717-bf32-6421c3e4b567",
+  "serialNumber": "urn:uuid:a2778e11-608b-4c37-b9cc-3f3804b4cff9",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-24T15:44:28+00:00",
+    "timestamp": "2026-12-27T14:57:31+00:00",
     "properties": [
       {
         "name": "cryptobom:quantum_readiness_score",
-        "value": "84"
+        "value": "83"
       }
     ]
   },
@@ -1411,6 +1411,310 @@
         {
           "name": "cryptobom:risk_reason",
           "value": "RSA-1024 is too short, and RSA is quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-24",
+      "name": "AES-ECB",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/new_weak_cases.py:5"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "medium"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Needs review"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "7"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "AES-ECB shows patterns in the data; use GCM mode instead"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-25",
+      "name": "3DES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "parameterSetIdentifier": "168"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/new_weak_cases.py:6"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "3DES is broken by ordinary computers"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-26",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "512"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/new_weak_cases.py:7"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "signature"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RSA-512 is too short, and RSA is quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-27",
+      "name": "3DES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "parameterSetIdentifier": "168"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/new_weak_cases.go:9"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "3DES is broken by ordinary computers"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-28",
+      "name": "RC4",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "parameterSetIdentifier": "128"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "testrepo/new_weak_cases.go:10"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cryptobom:service",
+          "value": "auth-service"
+        },
+        {
+          "name": "cryptobom:usage",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobom:source",
+          "value": "code"
+        },
+        {
+          "name": "cryptobom:confidence",
+          "value": "high"
+        },
+        {
+          "name": "cryptobom:asset_tier",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:data_retention_years",
+          "value": "1"
+        },
+        {
+          "name": "cryptobom:risk_status",
+          "value": "Broken now"
+        },
+        {
+          "name": "cryptobom:risk_score",
+          "value": "22"
+        },
+        {
+          "name": "cryptobom:risk_hndl",
+          "value": "False"
+        },
+        {
+          "name": "cryptobom:risk_reason",
+          "value": "RC4 is broken by ordinary computers"
         }
       ]
     }

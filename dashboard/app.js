@@ -69,6 +69,7 @@ function Graph({ findings }) {
 function fixFor(f) {
   const a = (f.algorithm || "").toUpperCase();
   const n = f.key_size;
+  if (a === "AES-ECB") return "Use AES-256-GCM instead of ECB";
   if (f.status === "Acceptable") return /ECB/i.test(f.location) ? "Use GCM instead of ECB" : "None needed";
   if (a === "MD5" || a === "SHA-1" || a === "SHA1") return "Use SHA-256 or SHA-3";
   if (a === "DES" || a === "3DES" || a === "RC4") return "Use AES-256-GCM";
