@@ -1,4 +1,3 @@
-
 import argparse
 import ast
 import json
@@ -20,7 +19,7 @@ def get_text(source, node):
 
 
 def get_variables(source):
-    tree = ast.parse(source.decode("utf-8"))
+    tree = ast.parse(source.decode("utf-8-sig"))
     variables = {}
 
     for _ in range(10):
@@ -32,7 +31,6 @@ def get_variables(source):
                     node.targets if isinstance(node, ast.Assign)
                     else [node.target]
                 )
-
                 value = node.value
 
                 if isinstance(value, ast.Constant) and type(value.value) is int:
@@ -89,8 +87,7 @@ def get_rsa_size(call_text, variables):
 
 def detect_findings(source, root, service, input_path):
     findings = []
-
-    source_text = source.decode("utf-8")
+    source_text = source.decode("utf-8-sig")
 
     direct_md5_import = bool(
         re.search(
@@ -142,7 +139,6 @@ def detect_findings(source, root, service, input_path):
         elif function_text in ("RSA.generate", "rsa.generate"):
             algorithm = "RSA"
             usage = "signature"
-
             key_size = get_rsa_size(call_text, variables)
 
             if key_size is None:
@@ -152,6 +148,18 @@ def detect_findings(source, root, service, input_path):
             algorithm = "DES"
             key_size = 56
             usage = "encryption"
+
+        elif function_text == "DES3.new":
+            algorithm = "3DES"
+            key_size = 168
+            usage = "encryption"
+
+        elif function_text == "AES.new":
+            if re.search(r"AES\.MODE_ECB", call_text):
+                algorithm = "AES-ECB"
+                key_size = None
+                usage = "encryption"
+                confidence = "medium"
 
         if algorithm:
             findings.append({
@@ -204,7 +212,6 @@ def main():
 
     language = Language(tsp.language())
     tree_parser = Parser(language)
-
     tree = tree_parser.parse(source)
 
     if tree.root_node.has_error:
