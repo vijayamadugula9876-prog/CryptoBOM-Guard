@@ -27,3 +27,33 @@ Change the format only after telling the whole team.
 
 ### Part C: Network scanner
 See [network/README.md](network/README.md) for requirements and run instructions. From `network/`, `go run . -certificate host:443` probes an authorized TLS server once and writes negotiated cipher/key-exchange findings to `out/network.json` and leaf certificate key/signature findings to `out/certificate.json` (with normalized algorithm names such as `SHA-1`, `MD5`, and `SHA-256`). `go run . -list` and `go run . -interface ...` capture packets to `out/tls-handshake.pcap`. A passive TLS 1.3 capture cannot reveal encrypted certificate messages without authorized session secrets or endpoint telemetry.
+
+## How to run all scanners on one service
+
+Pick one service name from `contract/services.json` (for example `example-test-site`), then run each scanner so all findings share the same `service` value and land in `out/`.
+
+1. **Part A — Source scanner** (from repo root, once `lakshmi-treesitter` is merged):
+   ```powershell
+   python source-scanner/parser.py --input sample_vulnerable.py --service example-test-site --output out/source.json
+   ```
+2. **Part B — Binary scanner:**
+   Write its output to `out/binary.json` using the same `--service` value (`example-test-site`). *(This branch currently keeps the sample `out/binary.json` until `binary-scanner/` is merged.)*
+3. **Part C — Network scanner** (writes both `out/network.json` and `out/certificate.json` in one handshake):
+   ```powershell
+   cd network
+   # Authorized public server:
+   go run . -certificate host:443 -service example-test-site
+   # Or local weak-TLS test server (after: docker compose -f test-nginx/docker-compose.yml up -d):
+   go run . -certificate localhost:8443 -ca-file ../test-nginx/certs/cert.pem -service example-test-site
+   ```
+4. **Validate and merge all findings** (from repo root):
+   ```powershell
+   cd ..
+   python3 merge.py
+   ```
+   This validates every file in `out/*.json` against the 7 required fields and `contract/services.json`, then writes `out/merged.json` ready for Part D (`cbom/` and `dashboard/`).
+5. **Optional — Preview/open remediation PR** (see [pr-bot/README.md](pr-bot/README.md)):
+   ```powershell
+   cd pr-bot
+   go run . -repo <your-user>/<your-test-repo> -dry-run
+   ```
