@@ -27,3 +27,8 @@ Change the format only after telling the whole team.
 
 ### Part C: Network scanner
 See [network/README.md](network/README.md) for requirements and run instructions. From `network/`, `go run . -certificate host:443` probes an authorized TLS server once and writes negotiated cipher/key-exchange findings to `out/network.json` and leaf certificate key/signature findings to `out/certificate.json` (with normalized algorithm names such as `SHA-1`, `MD5`, and `SHA-256`). `go run . -list` and `go run . -interface ...` capture packets to `out/tls-handshake.pcap`. A passive TLS 1.3 capture cannot reveal encrypted certificate messages without authorized session secrets or endpoint telemetry.
+
+## Known Limitations
+
+- The current source scanner supports Python, Java, and Go. JavaScript source files are not currently supported.
+- Test case `testrepo/lakshmi_javascript_md5_test.js` uses Node.js MD5 hashing. The current Python parser cannot parse JavaScript syntax, so this weak algorithm is not detected.
