@@ -90,3 +90,8 @@ When everything runs properly, testrepo/check_detection.py prints:
 ### 6. Troubleshooting Quick Tips
 - *ModuleNotFoundError: No module named 'tree_sitter_python'*: Run pip install tree-sitter tree-sitter-python tree-sitter-go.
 - *Running from wrong folder*: Always run all commands from the root CryptoBOM-Guard/ directory so relative paths (testrepo/..., out/...) resolve properly.
+### 7. Fresh-Clone Verification Notes (Tested on Clean main Clone)
+When running the full pipeline on a brand-new clone of main (git clone --branch main https://github.com), all steps succeeded out of the box (28 merged findings, Quantum Readiness Score 83/100, Detection: 25/25 (100%)). Three points that can confuse first-time users were clarified:
+1. *No Docker/Nginx needed for the benchmark check:* out/certificate.json, out/network.json, and out/source.json are already pre-generated in main, so python binary_scanner.py followed by merge.py, cbom/make_cbom.py, cbom/risk.py, and testrepo/check_detection.py works immediately without starting local TLS servers.
+2. *Step B writes to separate test files (out/sample_py.json):* Running Step B does not overwrite out/source.json unless --output out/source.json is explicitly specified.
+3. *Verify the full repository URL & branch:* Ensure the full .git URL is copied when cloning and that you are inside the root CryptoBOM-Guard/ folder before executing any Python commands.
