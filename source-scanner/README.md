@@ -1,6 +1,6 @@
 ﻿# Source Scanner
 
-CryptoBOM-Guard provides static source-code scanners for Python, Java, and Go.
+CryptoBOM-Guard provides static source-code scanners for Python, Java, Go, and JavaScript.
 
 ## Requirements
 
@@ -30,6 +30,12 @@ Detects: MD5, SHA-1, DES, RC4.
 
 Detects: MD5, SHA-1, DES, 3DES, RC4, RSA.
 
+### JavaScript
+
+    python source-scanner/javascript_scanner.py --input path/to/file.js --output out/javascript.json
+
+Detects: MD5.
+
 ## CI Gate
 
     python source-scanner/ci_gate.py
@@ -43,4 +49,5 @@ The gate rejects MD5, SHA-1, DES, 3DES, RC4, AES-ECB, and RSA keys smaller than 
 - Python RSA key-size detection supports simple constants and variable aliases.
 - Go variable resolution supports simple assignments and aliases.
 - Java scanning uses pattern matching and may miss complex code.
+- JavaScript scanning currently detects basic `crypto.createHash('md5')` usage.
 - Static scanning does not inspect runtime behavior.
