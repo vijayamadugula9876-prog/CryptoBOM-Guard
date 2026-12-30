@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:e7c9120a-7434-4079-a0c1-bae1d7a5f5be",
+  "serialNumber": "urn:uuid:052e5025-3626-4f9d-9ce9-f564ae63a243",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-30T05:24:57+00:00",
+    "timestamp": "2026-12-30T05:29:53+00:00",
     "properties": [
       {
         "name": "cryptobom:quantum_readiness_score",
