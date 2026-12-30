@@ -29,3 +29,64 @@ Our scanners provide strong static, binary, container-layer, and TLS visibility 
 3. **Encrypted, Packed, or Obfuscated Binaries:** `binary_scanner.py` matches raw byte signatures, symbol strings, ASN.1 DER OIDs, and lookup tables (such as the AES S-box). Binaries compressed with packers (e.g., UPX), encrypted, or stripped with custom/obfuscated crypto implementations will hide those signatures.
 4. **TLS & Network Scans Limited to Configured Endpoints/Ports:** The TLS and certificate scanners only probe explicitly configured hosts and ports (such as `localhost:8443`). Internal services running TLS on non-scanned ports, non-HTTPS protocols (e.g., mTLS gRPC, SMTPS, LDAPS, or database TLS), or ephemeral endpoints are not discovered automatically.
 5. **Runtime Key Exchange & Policy Context:** Static code and binary checks detect cryptographic primitives in place, but cannot observe runtime negotiation fallbacks, hardware HSM enforcement, or actual data sensitivity/lifetime without live traffic and architecture context.
+## How to Run the Detection Check (Beginner's One-Page Guide)
+
+This guide explains how anyone new to *CryptoBOM-Guard* can run the full cryptographic detection benchmark from scratch and verify the *25/25 (100%)* detection score.
+
+### 1. What This Project Does
+*CryptoBOM-Guard* scans software across four layers—*source code* (Python, Java, Go), *compiled binaries* (.bin), *container images* (.tar), and *live TLS endpoints*—and compares the results against a ground-truth list of intentionally planted cryptographic weaknesses (testrepo/planted_weaknesses.json).
+
+### 2. Prerequisites
+- *Python 3.10+* installed (python --version)
+- *Git* installed (git --version)
+- (Optional, only if re-running live TLS scans) Docker or local Nginx configured on localhost:8443
+
+### 3. Clone & Install Dependencies
+bash
+git clone https://github.com
+cd CryptoBOM-Guard
+pip install -r requirements.txt
+pip install tree-sitter tree-sitter-python tree-sitter-go
+
+
+### 4. Step-by-Step Execution
+
+#### Step A: Scan Compiled Binaries & Container Layers
+Scans all .bin mock fixtures and unpacks the multi-layer container archive (testrepo/mock_container_image.tar) into out/binary.json:
+bash
+python binary_scanner.py
+
+
+#### Step B: Run Source Code Scanners (Optional — Pre-generated in out/source.json)
+To verify individual vulnerable or clean test files directly:
+bash
+python source-scanner/parser.py --input testrepo/sample_vulnerable.py --service auth-service --output out/sample_py.json
+python source-scanner/go_scanner.py --input testrepo/sample_vulnerable.go --service auth-service --output out/sample_go.json
+
+
+#### Step C: Merge Scanner Outputs, Generate CBOM & Compute Risk Score
+Combines out/source.json, out/binary.json, out/certificate.json, and out/network.json into a unified Cryptographic Bill of Materials (out/cbom.json) and calculates the Quantum Readiness Score (report/risk.json):
+bash
+python merge.py
+python cbom/make_cbom.py
+python cbom/risk.py
+
+
+#### Step D: Validate Against Ground Truth (check_detection.py)
+Compares the merged findings against all 25 planted weaknesses (WEAK-001 through WEAK-025) in testrepo/planted_weaknesses.json:
+bash
+python testrepo/check_detection.py
+
+
+### 5. Expected Output
+When everything runs properly, testrepo/check_detection.py prints:
+- source_code: 11/11 found
+- compiled_binary: 8/8 found
+- tls: 1/1 found
+- code: 5/5 found
+- *Detection: 25/25 (100%)*
+- *Total Merged Findings:* 28 | *Quantum Readiness Score:* 83/100 | *False Positives on Clean Files:* 0
+
+### 6. Troubleshooting Quick Tips
+- *ModuleNotFoundError: No module named 'tree_sitter_python'*: Run pip install tree-sitter tree-sitter-python tree-sitter-go.
+- *Running from wrong folder*: Always run all commands from the root CryptoBOM-Guard/ directory so relative paths (testrepo/..., out/...) resolve properly.
