@@ -1,4 +1,4 @@
-﻿# Source Scanner
+# Source Scanner
 
 CryptoBOM-Guard provides static source-code scanners for Python, Java, Go, and JavaScript.
 
@@ -51,3 +51,17 @@ The gate rejects MD5, SHA-1, DES, 3DES, RC4, AES-ECB, and RSA keys smaller than 
 - Java scanning uses pattern matching and may miss complex code.
 - JavaScript scanning currently detects basic `crypto.createHash('md5')` usage.
 - Static scanning does not inspect runtime behavior.
+
+### JavaScript clean-case test
+
+A clean JavaScript test using `crypto.createHash("sha256")` was added.
+
+Run the test:
+
+    python source-scanner/javascript_scanner.py --input testrepo/lakshmi_javascript_sha256_test.js --output out/javascript_sha256_test.json
+
+Expected output:
+
+    []
+
+Result: Passed. SHA-256 was not reported as a weak algorithm, confirming no false positive for this clean test case.
