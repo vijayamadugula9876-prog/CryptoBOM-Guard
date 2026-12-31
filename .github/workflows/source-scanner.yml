@@ -43,8 +43,9 @@ jobs:
               *.py) python source-scanner/parser.py --input "$file" --output "$output" ;;
               *.java) python source-scanner/java_scanner.py --input "$file" --output "$output" ;;
               *.go) python source-scanner/go_scanner.py --input "$file" --output "$output" ;;
+              *.js) python source-scanner/javascript_scanner.py --input "$file" --output "$output" ;;
             esac
-          done < <(git ls-files -z '*.py' '*.java' '*.go')
+          done < <(git ls-files -z '*.py' '*.java' '*.go' '*.js')
 
       - name: Scan required weak test files
         run: |
@@ -53,6 +54,8 @@ jobs:
           python source-scanner/go_scanner.py --input testrepo/sample_vulnerable.go --output out/scans/old_go.json
           python source-scanner/parser.py --input testrepo/new_weak_cases.py --output out/scans/new_weak_python.json
           python source-scanner/go_scanner.py --input testrepo/new_weak_cases.go --output out/scans/new_weak_go.json
+
+          python source-scanner/javascript_scanner.py --input testrepo/lakshmi_javascript_md5_test.js --output out/scans/lakshmi_javascript_md5_test.json
 
       - name: Combine scanner results
         run: |
