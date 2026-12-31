@@ -1,4 +1,4 @@
-﻿const crypto = require("crypto");
+const crypto = require("crypto");
 
 const hash = crypto.createHash("sha256");
 hash.update("Hello World");
