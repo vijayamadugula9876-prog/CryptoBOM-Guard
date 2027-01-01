@@ -25,7 +25,7 @@
 Our scanners provide strong static, binary, container-layer, and TLS visibility across known patterns, but have the following boundaries:
 
 1. **Dynamic or Variable-Constructed Algorithms:** If an algorithm name, cipher mode, or key size is built dynamically at runtime from variables, config files, or environment strings (rather than literal AST tokens), static source scanners will not resolve it.
-2. **Unsupported Programming Languages:** AST source scanning currently covers **Python, Java, and Go**; cryptographic calls written in C/C++, Rust, JavaScript/TypeScript, C#, or other languages are not parsed at the source level.
+2. **Unsupported Programming Languages:** AST source scanning currently covers **Python, Java, Go, and JavaScript**; cryptographic calls written in C/C++, Rust, TypeScript, C#, or other languages are not parsed at the source level.
 3. **Encrypted, Packed, or Obfuscated Binaries:** `binary_scanner.py` matches raw byte signatures, symbol strings, ASN.1 DER OIDs, and lookup tables (such as the AES S-box). Binaries compressed with packers (e.g., UPX), encrypted, or stripped with custom/obfuscated crypto implementations will hide those signatures.
 4. **TLS & Network Scans Limited to Configured Endpoints/Ports:** The TLS and certificate scanners only probe explicitly configured hosts and ports (such as `localhost:8443`). Internal services running TLS on non-scanned ports, non-HTTPS protocols (e.g., mTLS gRPC, SMTPS, LDAPS, or database TLS), or ephemeral endpoints are not discovered automatically.
 5. **Runtime Key Exchange & Policy Context:** Static code and binary checks detect cryptographic primitives in place, but cannot observe runtime negotiation fallbacks, hardware HSM enforcement, or actual data sensitivity/lifetime without live traffic and architecture context.
@@ -62,6 +62,7 @@ To verify individual vulnerable or clean test files directly:
 bash
 python source-scanner/parser.py --input testrepo/sample_vulnerable.py --service auth-service --output out/sample_py.json
 python source-scanner/go_scanner.py --input testrepo/sample_vulnerable.go --service auth-service --output out/sample_go.json
+python source-scanner/javascript_scanner.py --input testrepo/lakshmi_javascript_md5_test.js --service auth-service --output out/sample_js.json
 
 
 #### Step C: Merge Scanner Outputs, Generate CBOM & Compute Risk Score
