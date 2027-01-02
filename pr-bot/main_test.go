@@ -16,6 +16,9 @@ func TestValidateRepo(t *testing.T) {
 	if err := validateRepo("alice/cryptobom-test", false); err != nil {
 		t.Fatalf("expected valid test repo, got %v", err)
 	}
+	if err := validateRepo("", false); err == nil {
+		t.Fatal("expected error for empty repo name")
+	}
 	if err := validateRepo("invalid-repo", false); err == nil {
 		t.Fatal("expected error for missing slash")
 	}
@@ -164,5 +167,88 @@ func TestRunMissingTokenFails(t *testing.T) {
 	})
 	if err == nil || !strings.Contains(err.Error(), "MISSING_TEST_TOKEN") {
 		t.Fatalf("expected missing env var error, got %v", err)
+	}
+}
+
+func TestRunWrongTokenFails(t *testing.T) {
+	const badToken = "wrong-token-should-not-leak"
+	t.Setenv("WRONG_TEST_TOKEN", badToken)
+
+	var branchCalled bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			branchCalled = true
+		}
+		w.WriteHeader(http.StatusUnauthorized)
+		_ = json.NewEncoder(w).Encode(map[string]string{"message": "Bad credentials"})
+	}))
+	defer srv.Close()
+
+	dir := t.TempDir()
+	certPath := filepath.Join(dir, "certificate.json")
+	confPath := filepath.Join(dir, "nginx.conf")
+	_ = os.WriteFile(certPath, []byte(`[{"service":"s","algorithm":"RSA","key_size":1024,"usage":"certificate","source":"tls","location":"localhost:8443","confidence":"high"}]`), 0644)
+	_ = os.WriteFile(confPath, []byte("ssl_protocols TLSv1.3;\n"), 0644)
+
+	err := run(context.Background(), config{
+		repo:          "alice/test-repo",
+		baseBranch:    "main",
+		newBranch:     "cryptobom-fix/wrong-token",
+		findingPaths:  []string{certPath},
+		nginxConfPath: confPath,
+		targetPath:    "test-nginx/nginx.conf",
+		prTitle:       "t",
+		tokenEnv:      "WRONG_TEST_TOKEN",
+		apiURL:        srv.URL,
+	})
+	if err == nil {
+		t.Fatal("expected error for wrong token (HTTP 401)")
+	}
+	if !strings.Contains(err.Error(), "401") || !strings.Contains(err.Error(), "Bad credentials") {
+		t.Fatalf("expected 401 Bad credentials error, got %v", err)
+	}
+	if strings.Contains(err.Error(), badToken) {
+		t.Fatalf("error leaked token value: %v", err)
+	}
+	if branchCalled {
+		t.Fatal("must not attempt to create a branch when authentication fails")
+	}
+}
+
+func TestRunMissingRepoOnGitHubFails(t *testing.T) {
+	t.Setenv("TEST_GH_TOKEN_404", "placeholder-token")
+
+	var branchCalled bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			branchCalled = true
+		}
+		w.WriteHeader(http.StatusNotFound)
+		_ = json.NewEncoder(w).Encode(map[string]string{"message": "Not Found"})
+	}))
+	defer srv.Close()
+
+	dir := t.TempDir()
+	certPath := filepath.Join(dir, "certificate.json")
+	confPath := filepath.Join(dir, "nginx.conf")
+	_ = os.WriteFile(certPath, []byte(`[{"service":"s","algorithm":"RSA","key_size":1024,"usage":"certificate","source":"tls","location":"localhost:8443","confidence":"high"}]`), 0644)
+	_ = os.WriteFile(confPath, []byte("ssl_protocols TLSv1.3;\n"), 0644)
+
+	err := run(context.Background(), config{
+		repo:          "alice/does-not-exist",
+		baseBranch:    "main",
+		newBranch:     "cryptobom-fix/missing-repo",
+		findingPaths:  []string{certPath},
+		nginxConfPath: confPath,
+		targetPath:    "test-nginx/nginx.conf",
+		prTitle:       "t",
+		tokenEnv:      "TEST_GH_TOKEN_404",
+		apiURL:        srv.URL,
+	})
+	if err == nil || !strings.Contains(err.Error(), "404") {
+		t.Fatalf("expected 404 error for missing repository, got %v", err)
+	}
+	if branchCalled {
+		t.Fatal("must not attempt to create a branch when repository is missing")
 	}
 }

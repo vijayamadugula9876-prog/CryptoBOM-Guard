@@ -96,3 +96,36 @@ $env:GITHUB_TOKEN = Read-Host "Paste token"
 go run . -repo Kavin2k7/test
 Remove-Item Env:GITHUB_TOKEN
 ```
+
+---
+
+## Error-handling test results (wrong token & missing repo)
+
+Added unit tests in `pr-bot/main_test.go` (`TestRunWrongTokenFails`, `TestRunMissingRepoOnGitHubFails`, and empty repo check in `TestValidateRepo`) and ran `go test -v .` and CLI checks:
+
+| Case | Result | Details |
+|---|---|---|
+| Missing `-repo` flag (`go run .`) | Exit code `1` | Prints `error: -repo is required (e.g. -repo your-user/cryptobom-pr-test)` and makes no API calls. |
+| Empty/invalid repo name (`validateRepo`) | Pass | Rejects `""`, strings without `/`, and `vijayamadugula9876-prog/CryptoBOM-Guard` (unless `-allow-main-repo` is passed). |
+| Missing GitHub repo on API (`TestRunMissingRepoOnGitHubFails`, HTTP `404`) | Pass | Fails on `fetch base branch` with HTTP `404`; does not create a branch or open a PR. |
+| Wrong GitHub token (`TestRunWrongTokenFails`, HTTP `401`) | Pass | Fails with `401` and `Bad credentials`, does **not** leak the token in the error output, and does not create a branch or open a PR. |
+| Missing `GITHUB_TOKEN` env var (`TestRunMissingTokenFails`) | Pass | Fails cleanly naming the unset env var without making API calls. |
+
+Verified with:
+```text
+=== RUN   TestValidateRepo
+--- PASS: TestValidateRepo (0.00s)
+=== RUN   TestBuildPRBodyHighlightsWeakRSA1024
+--- PASS: TestBuildPRBodyHighlightsWeakRSA1024 (0.00s)
+=== RUN   TestRunEndToEndWithMockGitHub
+Opened PR #7: https://github.com/alice/test-repo/pull/7
+--- PASS: TestRunEndToEndWithMockGitHub (0.01s)
+=== RUN   TestRunMissingTokenFails
+--- PASS: TestRunMissingTokenFails (0.00s)
+=== RUN   TestRunWrongTokenFails
+--- PASS: TestRunWrongTokenFails (0.00s)
+=== RUN   TestRunMissingRepoOnGitHubFails
+--- PASS: TestRunMissingRepoOnGitHubFails (0.00s)
+PASS
+ok  	github.com/vijayamadugula9876-prog/CryptoBOM-Guard/pr-bot	0.880s
+```
